@@ -1,6 +1,7 @@
 import { Sparkles } from 'lucide-react';
 import type { OrtiumMode } from '../../engine/types';
 import { Button } from '../../ui/Button';
+import { OrtiumMark } from '../../ui/OrtiumMark';
 import { SegmentedTabs, type TabOption } from '../../ui/SegmentedTabs';
 import { WordmarkButton } from '../../ui/WordmarkButton';
 
@@ -29,7 +30,10 @@ export function TopNavBar({
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-[var(--mr-border-subtle)] bg-[var(--mr-bg-canvas)]/95">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <WordmarkButton onClick={() => onChangeView('observatory')}>ORTIUM</WordmarkButton>
+        <WordmarkButton onClick={() => onChangeView('observatory')} className="inline-flex items-center gap-2">
+          <OrtiumMark className="h-[18px] w-[18px]" />
+          <span>ORTIUM</span>
+        </WordmarkButton>
 
         <SegmentedTabs
           options={NAV_OPTIONS}

@@ -13,6 +13,7 @@ import type { PickedBody, VaultStarDTO } from '../../engine/types';
 import { Button } from '../../ui/Button';
 import { Dialog } from '../../ui/Dialog';
 import { Input } from '../../ui/Input';
+import { OrtiumMark } from '../../ui/OrtiumMark';
 import { SpectralDot } from '../../ui/SpectralDot';
 import { Surface } from '../../ui/Surface';
 
@@ -139,7 +140,8 @@ export function ShareCardModal({ open, selected, vaultStars, onClose }: ShareCar
           className="relative flex aspect-[1200/630] flex-col justify-between overflow-hidden p-6"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold tracking-[0.22em] text-[var(--mr-text-primary)]">
+            <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.22em] text-[var(--mr-text-primary)]">
+              <OrtiumMark className="h-4 w-4" />
               ORTIUM
             </span>
             <SpectralDot spectral={details.spectral} />
