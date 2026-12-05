@@ -16,6 +16,10 @@
 
 ---
 
+<p align="center">
+  <img src="./resources/og-image.png" alt="ORTIUM — 3D Celestial Observatory" width="100%" />
+</p>
+
 ORTIUM is a 3D celestial observatory running directly in the browser. Move freely through a J2000 night sky of 40,000 stars, orbit nebulae, galaxies, and Sagittarius A\* in full 3D, follow live planetary orbits across the Solar System, or place one star per day in a shared community constellation.
 
 ---
@@ -62,4 +66,4 @@ ORTIUM is a 3D celestial observatory running directly in the browser. Move freel
 
 **Copyright © 2026 Monority. All Rights Reserved.**
 
-The application is free for personal viewing and exploration. Copying, modifying, reusing source code or visual assets, or redistributing without written permission is prohibited.
+The application is free for personal viewing and exploration. Copying, modifying, reusing source code or visual assets, or redistributing without written permission is prohibited. See [`LICENSE`](./LICENSE) for full terms.
