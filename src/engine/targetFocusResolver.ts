@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import { SPACECRAFT_CATALOG } from '../data/celestialCatalog';
 import type { SolarSystemLayer } from './scene/solarSystemBuilder';
 import type { ObservatoryLayer } from './scene/starfieldBuilder';
 import type { VaultLayer } from './scene/vaultBuilder';
@@ -12,7 +13,13 @@ export interface FocusResolution {
 }
 
 export function resolveBodyMode(body: PickedBody): OrtiumMode {
-  if (body.kind === 'sol' || body.kind === 'planet' || body.kind === 'moon' || body.kind === 'comet') {
+  if (
+    body.kind === 'sol' ||
+    body.kind === 'planet' ||
+    body.kind === 'moon' ||
+    body.kind === 'comet' ||
+    body.kind === 'spacecraft'
+  ) {
     return 'system';
   }
   if (body.kind === 'vault-star') return 'vault';
@@ -60,23 +67,20 @@ export function resolveBodyFocus(params: {
     const solar = ensureSolarSystem();
     const found = solar.getMoonPosition(body.id, outPos);
     const radius = solar.getMoonRadius(body.id);
-    return {
-      targetMode,
-      found,
-      offsetDistance: Math.max(4.8, radius * 5.4),
-      followPlanet: true,
-    };
+    return { targetMode, found, offsetDistance: Math.max(4.8, radius * 5.4), followPlanet: true };
   }
 
   if (body.kind === 'comet') {
     const solar = ensureSolarSystem();
     const found = solar.getCometPosition(outPos);
-    return {
-      targetMode,
-      found,
-      offsetDistance: 17.5,
-      followPlanet: true,
-    };
+    return { targetMode, found, offsetDistance: 17.5, followPlanet: true };
+  }
+
+  if (body.kind === 'spacecraft') {
+    const solar = ensureSolarSystem();
+    const found = solar.getSpacecraftPosition(body.id, outPos);
+    const spec = SPACECRAFT_CATALOG.find((s) => s.id === body.id);
+    return { targetMode, found, offsetDistance: spec?.focusDistance ?? 3.4, followPlanet: true };
   }
 
   const found = vault.getStarPosition(body.id, outPos);

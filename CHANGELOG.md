@@ -2,6 +2,17 @@
 
 All notable changes to ORTIUM are documented here.
 
+## [1.1.0] - 2026-12-05
+
+### Added
+- **Live Graphics Quality Presets (`Eco` / `Standard` / `Ultra`)** — Switch DPR, HDR bloom, and shooting-star layers live from Viewport Controls (persisted in `localStorage`), paired with automatic GPU pause on hidden tabs and paused-orbit matrix caching.
+- **True Elliptical Keplerian Orbits** — Planets now trace eccentric ellipses oriented by perihelion longitude with Kepler second-law speed variation (faster at perihelion, slower at aphelion).
+- **Animated GLSL Polar Auroras** — Translucent magnetic auroral ovals pulsing over the night-side poles of Earth, Jupiter, and Saturn.
+- **3D Spacecraft Fleet (ISS, JWST & Voyager 1)** — Multi-part PBR 3D assemblies for the International Space Station (LEO around Earth), James Webb Space Telescope (Sun–Earth L2 with 5-layer Kapton shield & 18-hex gold mirror), and Voyager 1 (outer heliosphere escape trajectory), fully pickable, searchable, and shareable via `?body=`.
+- **Extended J2000 Observatory (22 Constellations & Shooting Stars)** — Expanded catalog from 39 to 86 bright J2000 stars across 22 Northern and Southern constellations, plus pooled sporadic meteor streaks respecting `prefers-reduced-motion`.
+- **3D Scale Comparator (`K`)** — Interactive side-by-side size and telemetry comparator for 20 bodies (Sol, planets, major moons, 1P/Halley, ISS, JWST, Voyager 1) with `True Scale` / `Log Fit` modes, HiDPI canvas preview, quick presets, and one-click Inspector launch.
+- **Astronomy & Scale Math Unit Tests** — Added automated `node:test` coverage for Kepler's equation, elliptical mechanics, scale ratios, and J2000 constellation catalog integrity.
+
 ## [1.0.0] - 2026-12-05
 
 ### Added

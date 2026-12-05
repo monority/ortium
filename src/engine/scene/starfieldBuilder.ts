@@ -15,6 +15,7 @@ import { buildCelestialGridLayer } from './celestialGridBuilder';
 import { buildConstellationLayer } from './constellationLayerBuilder';
 import { buildDeepSkyLayer } from './deepSkyBuilder';
 import { buildLocalParallaxStars } from './localStarfieldBuilder';
+import { buildMeteorStreakLayer } from './meteorStreakBuilder';
 import { buildStellarPhenomenon, type StellarPhenomenonRuntime } from './stellarPhenomenaBuilder';
 
 const SPECTRAL_SURFACE_COLORS: Record<SpectralKey, { core: string; edge: string }> = {
@@ -43,6 +44,7 @@ export interface ObservatoryLayer {
   setConstellationsVisible: (visible: boolean) => void;
   setCelestialGridVisible: (visible: boolean) => void;
   setFilter: (filter: ObservatoryFilter) => void;
+  setMeteorsEnabled: (enabled: boolean) => void;
   setHighlightTargets: (hoveredId: string | null, selectedId: string | null) => void;
   update: (dt: number, elapsed: number, pixelRatio: number) => void;
   dispose: () => void;
@@ -163,7 +165,8 @@ export function buildObservatoryLayer(
   const constellations = buildConstellationLayer(starMap);
   const celestialGrid = buildCelestialGridLayer(255);
   const deepSky = buildDeepSkyLayer(pixelRatio, maxAnisotropy, isSoftwareGl);
-  observatoryGroup.add(localStars.points, constellations.group, celestialGrid.group, deepSky.group);
+  const meteors = buildMeteorStreakLayer();
+  observatoryGroup.add(localStars.points, constellations.group, celestialGrid.group, deepSky.group, meteors.group);
   pickProxies.push(...deepSky.pickProxies);
 
   return {
@@ -175,13 +178,12 @@ export function buildObservatoryLayer(
       out.set(...found.position);
       return true;
     },
-    getStarRadius(id) {
-      return starMap.get(id)?.visualRadius ?? 1.8;
-    },
+    getStarRadius(id) { return starMap.get(id)?.visualRadius ?? 1.8; },
     getDeepSkyPosition: deepSky.getPosition,
     getDeepSkyCameraDistance: deepSky.getCameraDistance,
     setConstellationsVisible: constellations.setVisible,
     setCelestialGridVisible: celestialGrid.setVisible,
+    setMeteorsEnabled: meteors.setEnabled,
     setFilter(filter) {
       haloMat.uniforms.uFilter.value = filter === 'infrared' ? 1 : filter === 'h-alpha' ? 2 : 0;
       deepSky.setFilter(filter);
@@ -196,18 +198,12 @@ export function buildObservatoryLayer(
       for (const p of phenomena) p.update(dt, elapsed);
       constellations.update(dt);
       deepSky.update(dt, elapsed, nextPixelRatio);
+      meteors.update(dt);
     },
     dispose() {
-      haloGeo.dispose();
-      haloMat.dispose();
-      starSphereGeo.dispose();
-      coronaPlaneGeo.dispose();
-      proxyGeo.dispose();
-      proxyMat.dispose();
-      localStars.dispose();
-      constellations.dispose();
-      celestialGrid.dispose();
-      deepSky.dispose();
+      haloGeo.dispose(); haloMat.dispose(); starSphereGeo.dispose(); coronaPlaneGeo.dispose();
+      proxyGeo.dispose(); proxyMat.dispose(); localStars.dispose(); constellations.dispose();
+      celestialGrid.dispose(); deepSky.dispose(); meteors.dispose();
       for (const p of phenomena) p.dispose();
       for (const mat of photospheres) mat.dispose();
       for (const mat of coronas) mat.dispose();

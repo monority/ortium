@@ -1,12 +1,25 @@
 import { useCallback, useState } from 'react';
 import { toIsoDateInput } from '../data/ephemerisJ2000';
-import type { ObservatoryFilter } from '../engine/types';
+import type { GraphicsQuality, ObservatoryFilter } from '../engine/types';
 
-type ActiveModal = 'ignite' | 'search' | 'share' | 'photo' | null;
+type ActiveModal = 'ignite' | 'search' | 'share' | 'photo' | 'compare' | null;
 export type TimeScale = 0.5 | 1 | 4;
 
 const SCALE_SEQUENCE: readonly TimeScale[] = [0.5, 1, 4];
 const FILTER_SEQUENCE: readonly ObservatoryFilter[] = ['optical', 'infrared', 'h-alpha'];
+const QUALITY_STORAGE_KEY = 'ortium-quality';
+
+function readInitialQuality(): GraphicsQuality {
+  if (typeof window === 'undefined') return 'ultra';
+  try {
+    const saved = window.localStorage.getItem(QUALITY_STORAGE_KEY);
+    if (saved === 'eco' || saved === 'standard' || saved === 'ultra') return saved;
+  } catch {
+    // Storage restricted
+  }
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  return coarse || window.innerWidth < 768 ? 'standard' : 'ultra';
+}
 
 export function useOrtiumHudState() {
   const [constellationsVisible, setConstellationsVisible] = useState(true);
@@ -22,6 +35,22 @@ export function useOrtiumHudState() {
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
   const [ephemerisIso, setEphemerisIso] = useState<string>(() => toIsoDateInput());
   const [ephemerisDate, setEphemerisDate] = useState<string | null>(null);
+  const [quality, setQualityState] = useState<GraphicsQuality>(readInitialQuality);
+  const [compareBodyId, setCompareBodyId] = useState<string | undefined>(undefined);
+
+  const setQuality = useCallback((next: GraphicsQuality) => {
+    setQualityState(next);
+    try {
+      window.localStorage.setItem(QUALITY_STORAGE_KEY, next);
+    } catch {
+      // Storage restricted
+    }
+  }, []);
+
+  const openCompare = useCallback((bodyId?: string) => {
+    setCompareBodyId(bodyId);
+    setActiveModal('compare');
+  }, []);
 
   const toggleConstellations = useCallback(() => setConstellationsVisible((v) => !v), []);
   const toggleCelestialGrid = useCallback(() => setCelestialGridVisible((v) => !v), []);
@@ -57,6 +86,10 @@ export function useOrtiumHudState() {
     activeModal,
     ephemerisIso,
     ephemerisDate,
+    quality,
+    compareBodyId,
+    setQuality,
+    openCompare,
     setZenMode,
     setActiveModal,
     closeModal,
@@ -73,3 +106,5 @@ export function useOrtiumHudState() {
     toggleZen,
   };
 }
+
+export type OrtiumHudState = ReturnType<typeof useOrtiumHudState>;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { computeKeplerPoint } from '../../data/keplerOrbit';
 
 const ORBIT_VERT = /* glsl */ `
   attribute float aAngle;
@@ -17,7 +18,6 @@ const ORBIT_FRAG = /* glsl */ `
   uniform vec3 uAccent;
 
   void main() {
-    // Angular distance trailing behind planet (0 at planet, 1 full orbit ahead)
     float diff = mod(uPlanetAngle - vAngle + 6.2831853, 6.2831853) / 6.2831853;
     float wake = pow(clamp(1.0 - diff, 0.0, 1.0), 2.35);
     float leadGlow = exp(-pow(min(diff, 1.0 - diff) * 24.0, 2.0));
@@ -44,19 +44,22 @@ export function createOrbitTrailMaterial(accentHex: string): THREE.ShaderMateria
 }
 
 export function createDirectionalOrbitLoop(
-  radius: number,
+  semiMajor: number,
   accentHex: string,
+  eccentricity = 0,
+  perihelionRad = 0,
 ): { loop: THREE.LineLoop; material: THREE.ShaderMaterial } {
   const segments = 192;
   const pts = new Float32Array(segments * 3);
   const angles = new Float32Array(segments);
 
   for (let i = 0; i < segments; i += 1) {
-    const a = (i / segments) * Math.PI * 2;
-    pts[i * 3] = Math.cos(a) * radius;
+    const nu = (i / segments) * Math.PI * 2;
+    const pt = computeKeplerPoint(semiMajor, eccentricity, perihelionRad, nu);
+    pts[i * 3] = pt.x;
     pts[i * 3 + 1] = 0;
-    pts[i * 3 + 2] = Math.sin(a) * radius;
-    angles[i] = a;
+    pts[i * 3 + 2] = pt.z;
+    angles[i] = nu;
   }
 
   const geo = new THREE.BufferGeometry();

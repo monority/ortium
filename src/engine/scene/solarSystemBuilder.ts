@@ -1,10 +1,11 @@
 import * as THREE from 'three';
-import { SOL_BODY, SOLAR_MOONS, SOLAR_PLANETS, type MoonKey, type PlanetKey } from '../../data/celestialCatalog';
+import { SOL_BODY, SOLAR_MOONS, SOLAR_PLANETS, type MoonKey, type PlanetKey, type SpacecraftKey } from '../../data/celestialCatalog';
 import { createAsteroidBelt } from './asteroidBeltBuilder';
 import { createHalleyComet } from './cometHalleyBuilder';
 import { createKuiperBelt } from './kuiperBeltBuilder';
 import { createPlanetRuntime, type PlanetRuntime } from './planetBuilder';
 import { createSolRuntime } from './solBuilder';
+import { createSpacecraftFleet } from './spacecraftFleetBuilder';
 
 export interface SolarSystemLayer {
   group: THREE.Group;
@@ -15,6 +16,7 @@ export interface SolarSystemLayer {
   getMoonRadius: (id: MoonKey) => number;
   getCometPosition: (out: THREE.Vector3) => boolean;
   getCometRadius: () => number;
+  getSpacecraftPosition: (id: SpacecraftKey, out: THREE.Vector3) => boolean;
   applyEphemerisAngles: (angles: Record<PlanetKey, number>) => void;
   setOrbitsVisible: (visible: boolean) => void;
   setOrbitalMotion: (running: boolean) => void;
@@ -36,9 +38,10 @@ export function buildSolarSystemLayer(
   const asteroidBelt = createAsteroidBelt(isSoftwareGl);
   const kuiperBelt = createKuiperBelt();
   const halley = createHalleyComet(proxyGeo, proxyMat);
-  group.add(sol.group, asteroidBelt.group, kuiperBelt.group, halley.group, halley.orbitLine);
+  const spacecraftFleet = createSpacecraftFleet(proxyGeo, proxyMat);
+  group.add(sol.group, asteroidBelt.group, kuiperBelt.group, halley.group, halley.orbitLine, spacecraftFleet.group);
 
-  const pickProxies: THREE.Mesh[] = [sol.proxy, halley.proxy];
+  const pickProxies: THREE.Mesh[] = [sol.proxy, halley.proxy, ...spacecraftFleet.pickProxies];
   const orbitLines: THREE.LineLoop[] = [halley.orbitLine];
   const planetMap = new Map<PlanetKey, PlanetRuntime>();
   const moonParentMap = new Map<MoonKey, PlanetKey>();
@@ -57,16 +60,20 @@ export function buildSolarSystemLayer(
   let running = true;
   let timeScale = 1;
 
+  const getBodyPosition = (id: 'sol' | PlanetKey, out: THREE.Vector3): boolean => {
+    if (id === 'sol') { out.set(0, 0, 0); return true; }
+    const found = planetMap.get(id);
+    if (!found) return false;
+    found.getWorldPosition(out);
+    return true;
+  };
+
+  spacecraftFleet.update(0, 0, false, 1, (id, out) => getBodyPosition(id, out));
+
   return {
     group,
     pickProxies,
-    getBodyPosition(id, out) {
-      if (id === 'sol') { out.set(0, 0, 0); return true; }
-      const found = planetMap.get(id);
-      if (!found) return false;
-      found.getWorldPosition(out);
-      return true;
-    },
+    getBodyPosition,
     getBodyRadius(id) {
       if (id === 'sol') return SOL_BODY.radius;
       return planetMap.get(id)?.spec.radius ?? 4;
@@ -83,13 +90,16 @@ export function buildSolarSystemLayer(
     },
     getCometPosition(out) { halley.getPosition(out); return true; },
     getCometRadius: () => halley.getRadius(),
+    getSpacecraftPosition: spacecraftFleet.getPosition,
     applyEphemerisAngles(angles) {
       for (const [key, runtime] of planetMap.entries()) {
         if (angles[key] !== undefined) runtime.setAngle(angles[key]);
       }
+      spacecraftFleet.update(0, 0, false, timeScale, (id, out) => getBodyPosition(id, out));
     },
     setOrbitsVisible(visible) {
       for (const line of orbitLines) line.visible = visible;
+      spacecraftFleet.setOrbitsVisible(visible);
     },
     setOrbitalMotion(isRunning) { running = isRunning; },
     setTimeScale(scale) { timeScale = scale; },
@@ -101,12 +111,14 @@ export function buildSolarSystemLayer(
       for (const runtime of planetMap.values()) {
         runtime.update(dt, elapsed, running, timeScale);
       }
+      spacecraftFleet.update(dt, elapsed, running, timeScale, (id, out) => getBodyPosition(id, out));
     },
     dispose() {
       sol.dispose();
       asteroidBelt.dispose();
       kuiperBelt.dispose();
       halley.dispose();
+      spacecraftFleet.dispose();
       for (const runtime of planetMap.values()) runtime.dispose();
       sharedSphereGeo.dispose();
       proxyGeo.dispose();

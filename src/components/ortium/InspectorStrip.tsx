@@ -3,6 +3,7 @@ import {
   OBSERVATORY_STARS,
   SOLAR_MOONS,
   SOLAR_PLANETS,
+  SPACECRAFT_CATALOG,
 } from '../../data/celestialCatalog';
 import { DEEP_SKY_OBJECTS } from '../../data/deepSkyCatalog';
 import type { PickedBody, VaultStarDTO } from '../../engine/types';
@@ -10,6 +11,7 @@ import { DeepSkyInspector } from './DeepSkyInspector';
 import { MoonCometInspector } from './MoonCometInspector';
 import { ObservatoryInspector } from './ObservatoryInspector';
 import { SolarInspector } from './SolarInspector';
+import { SpacecraftInspector } from './SpacecraftInspector';
 import { VaultInspector } from './VaultInspector';
 
 interface InspectorStripProps {
@@ -18,6 +20,7 @@ interface InspectorStripProps {
   busyAction: boolean;
   feedbackMessage: string | null;
   onSelectTarget: (target: PickedBody) => void;
+  onCompareBody: (bodyId: string) => void;
   onClose: () => void;
   onResonate: (star: VaultStarDTO) => void;
   onShare: () => void;
@@ -31,6 +34,7 @@ export function InspectorStrip({
   busyAction,
   feedbackMessage,
   onSelectTarget,
+  onCompareBody,
   onClose,
   onResonate,
   onShare,
@@ -56,6 +60,7 @@ export function InspectorStrip({
       <SolarInspector
         planet={planet}
         onSelectTarget={onSelectTarget}
+        onCompare={onCompareBody}
         onShare={onShare}
         onClose={onClose}
       />
@@ -68,6 +73,7 @@ export function InspectorStrip({
       <MoonCometInspector
         moon={moon}
         onSelectTarget={onSelectTarget}
+        onCompare={onCompareBody}
         onShare={onShare}
         onClose={onClose}
       />
@@ -79,10 +85,24 @@ export function InspectorStrip({
       <MoonCometInspector
         comet={HALLEY_COMET}
         onSelectTarget={onSelectTarget}
+        onCompare={onCompareBody}
         onShare={onShare}
         onClose={onClose}
       />
     );
+  }
+
+  if (selected.kind === 'spacecraft') {
+    const craft = SPACECRAFT_CATALOG.find((c) => c.id === selected.id);
+    return craft ? (
+      <SpacecraftInspector
+        spacecraft={craft}
+        onSelectTarget={onSelectTarget}
+        onCompare={onCompareBody}
+        onShare={onShare}
+        onClose={onClose}
+      />
+    ) : null;
   }
 
   const vaultStar = vaultStars.find((s) => s.id === selected.id);

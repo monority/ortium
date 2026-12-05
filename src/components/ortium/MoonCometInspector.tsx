@@ -1,4 +1,4 @@
-import { ArrowLeft, Share2, X } from 'lucide-react';
+import { ArrowLeft, Scale, Share2, X } from 'lucide-react';
 import {
   SOLAR_PLANETS,
   type CometSpec,
@@ -12,6 +12,7 @@ interface MoonCometInspectorProps {
   moon?: MoonSpec;
   comet?: CometSpec;
   onSelectTarget: (target: PickedBody) => void;
+  onCompare: (bodyId: string) => void;
   onShare: () => void;
   onClose: () => void;
 }
@@ -20,6 +21,7 @@ export function MoonCometInspector({
   moon,
   comet,
   onSelectTarget,
+  onCompare,
   onShare,
   onClose,
 }: MoonCometInspectorProps) {
@@ -126,10 +128,16 @@ export function MoonCometInspector({
             {comet?.designation}
           </span>
         )}
-        <Button variant="outline" size="xs" onClick={onShare}>
-          <Share2 className="h-3.5 w-3.5" />
-          Copy Link
-        </Button>
+        <div className="flex items-center gap-1.5">
+          <Button variant="ghost" size="xs" onClick={() => onCompare(moon ? moon.id : 'halley')}>
+            <Scale className="h-3.5 w-3.5" />
+            Compare
+          </Button>
+          <Button variant="outline" size="xs" onClick={onShare}>
+            <Share2 className="h-3.5 w-3.5" />
+            Link
+          </Button>
+        </div>
       </div>
     </Surface>
   );

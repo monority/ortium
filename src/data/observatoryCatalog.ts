@@ -1,4 +1,5 @@
 import { CONSTELLATION_STARS } from './constellationStars';
+import { EXTENDED_CONSTELLATION_STARS } from './extendedConstellationStars';
 import { raDecToCartesian } from './j2000Projection';
 import type { PhotospherePreset, SpectralKey } from './spectralCatalog';
 
@@ -164,4 +165,5 @@ const ANCHOR_STARS: ObservatoryStar[] = [
 export const OBSERVATORY_STARS: ObservatoryStar[] = [
   ...ANCHOR_STARS,
   ...CONSTELLATION_STARS,
+  ...EXTENDED_CONSTELLATION_STARS,
 ];

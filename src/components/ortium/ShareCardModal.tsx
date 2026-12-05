@@ -6,6 +6,7 @@ import {
   SOL_BODY,
   SOLAR_MOONS,
   SOLAR_PLANETS,
+  SPACECRAFT_CATALOG,
   type SpectralKey,
 } from '../../data/celestialCatalog';
 import { DEEP_SKY_OBJECTS } from '../../data/deepSkyCatalog';
@@ -98,6 +99,17 @@ function resolveShareDetails(selected: PickedBody | null, vaultStars: VaultStarD
       subtitle: `${HALLEY_COMET.classification} · ${HALLEY_COMET.orbitalPeriod}`,
       spectral: 'O',
       excerpt: HALLEY_COMET.summary,
+    };
+  }
+
+  if (selected.kind === 'spacecraft') {
+    const sc = SPACECRAFT_CATALOG.find((item) => item.id === selected.id);
+    return {
+      url: `${base}/?body=${encodeURIComponent(selected.id)}`,
+      title: sc?.name ?? selected.id,
+      subtitle: sc ? `${sc.classification} · ${sc.agency}` : 'Deep-Space Mission',
+      spectral: 'K',
+      excerpt: sc?.summary ?? '',
     };
   }
 

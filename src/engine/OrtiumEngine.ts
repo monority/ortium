@@ -7,7 +7,7 @@ import { createLabelProjector, type LabelProjector } from './labels/labelProject
 import { createProxyPicker, type ProxyPicker } from './picking/proxyRaycaster';
 import { createCinemaPipeline, type CinemaPipeline } from './post/cinemaComposer';
 import { createSceneRig, type SceneRig } from './scene/sceneRig';
-import type { EngineCallbacks, OrtiumMode, ObservatoryFilter, PickedBody, VaultStarDTO } from './types';
+import type { EngineCallbacks, GraphicsQuality, OrtiumMode, ObservatoryFilter, PickedBody, VaultStarDTO } from './types';
 
 const _targetPos = new THREE.Vector3();
 
@@ -62,21 +62,26 @@ export class OrtiumEngine {
     this.resizeObserver.observe(container);
     renderer.domElement.addEventListener('webglcontextlost', this.onContextLost);
     renderer.domElement.addEventListener('webglcontextrestored', this.onContextRestored);
+    document.addEventListener('visibilitychange', this.onVisibilityChange);
 
     this.loop = createPacedLoop(renderer, isSoftwareGl, (nowMs) => this.tick(nowMs));
     this.loop.start();
   }
 
+  private onVisibilityChange = () => {
+    if (this.disposed) return;
+    if (document.hidden) this.loop.stop();
+    else if (!this.paused) { this.lastTickMs = performance.now(); this.loop.start(); }
+  };
+
   private onContextLost = (event: Event) => {
-    event.preventDefault();
-    this.loop.stop();
+    event.preventDefault(); this.loop.stop();
     this.callbacks.onContextError?.('WebGL context interrupted.');
   };
 
   private onContextRestored = () => {
     if (this.disposed || this.paused) return;
-    this.lastTickMs = performance.now();
-    this.loop.start();
+    this.lastTickMs = performance.now(); this.loop.start();
   };
 
   private handleResize() {
@@ -84,18 +89,13 @@ export class OrtiumEngine {
     const width = Math.max(this.container.clientWidth, 1);
     const height = Math.max(this.container.clientHeight, 1);
     this.bundle.renderer.setSize(width, height);
-    this.cam.resize(width, height);
-    this.cinema.resize(width, height);
-    this.labels.markDirty();
+    this.cam.resize(width, height); this.cinema.resize(width, height); this.labels.markDirty();
   }
 
   setMode(mode: OrtiumMode, skipCameraReset = false) {
     if (this.mode === mode) return;
-    this.mode = mode;
-    this.selected = null;
-    this.rig.resetFollow();
-    this.rig.syncHighlights(null);
-    this.rig.applyModeVisibility(mode);
+    this.mode = mode; this.selected = null;
+    this.rig.resetFollow(); this.rig.syncHighlights(null); this.rig.applyModeVisibility(mode);
     this.transitionProgress = skipCameraReset ? 1 : 0;
     this.cinema.setExposure(skipCameraReset ? 1 : 0.45);
     if (!skipCameraReset) this.cam.setModeView(mode, false);
@@ -103,11 +103,9 @@ export class OrtiumEngine {
   }
 
   setVaultStars(stars: VaultStarDTO[]) {
-    this.rig.setVaultStars(stars);
-    this.labels.setVaultStars(stars);
+    this.rig.setVaultStars(stars); this.labels.setVaultStars(stars);
     if (this.pendingSelection?.body.kind === 'vault-star') {
-      const queued = this.pendingSelection;
-      this.pendingSelection = null;
+      const queued = this.pendingSelection; this.pendingSelection = null;
       this.selectBody(queued.body, queued.fly, queued.pulse);
     }
   }
@@ -121,31 +119,30 @@ export class OrtiumEngine {
   applyLiveEphemeris(angles: Record<PlanetKey, number>) { this.rig.applyEphemerisAngles(angles); this.labels.markDirty(); }
   setLabelsVisible(visible: boolean) { this.labels.setVisible(visible); }
   triggerVaultPulse(starId: string) { this.rig.triggerVaultPulse(starId); }
+  setQuality(quality: GraphicsQuality) {
+    if (this.disposed) return;
+    const cap = this.bundle.isSoftwareGl ? 1 : quality === 'eco' ? 1 : quality === 'standard' ? 1.5 : 2;
+    const ratio = Math.min(window.devicePixelRatio || 1, cap);
+    this.bundle.renderer.setPixelRatio(ratio); this.cinema.setPixelRatio(ratio);
+    this.cinema.setQuality(quality); this.rig.setMeteorsEnabled(quality !== 'eco');
+  }
   setPaused(paused: boolean) {
     if (this.paused === paused || this.disposed) return;
     this.paused = paused;
-    if (paused) this.loop.stop(); else { this.lastTickMs = performance.now(); this.loop.start(); }
+    if (paused) this.loop.stop(); else if (!document.hidden) { this.lastTickMs = performance.now(); this.loop.start(); }
   }
 
   captureSnapshot(): RawSnapshotPayload | null {
     if (this.disposed) return null;
     this.cinema.render(this.elapsed);
     const canvas = this.bundle.renderer.domElement;
-    return {
-      rawDataUrl: canvas.toDataURL('image/png'),
-      width: canvas.width,
-      height: canvas.height,
-      telemetry: this.cam.formatTelemetry(this.mode),
-    };
+    return { rawDataUrl: canvas.toDataURL('image/png'), width: canvas.width, height: canvas.height, telemetry: this.cam.formatTelemetry(this.mode) };
   }
 
   resetCamera() {
-    this.pendingSelection = null;
-    this.selected = null;
-    this.rig.resetFollow();
-    this.rig.syncHighlights(null);
-    this.cam.resetView(this.mode);
-    this.labels.markDirty();
+    this.pendingSelection = null; this.selected = null;
+    this.rig.resetFollow(); this.rig.syncHighlights(null);
+    this.cam.resetView(this.mode); this.labels.markDirty();
   }
 
   selectBody(body: PickedBody | null, fly = true, pulse = false) {
@@ -190,7 +187,8 @@ export class OrtiumEngine {
     this.labels.update({
       mode: this.mode, selected: this.selected, camera: this.cam.camera,
       width: this.container.clientWidth, height: this.container.clientHeight,
-      getSolarPosition: this.rig.getSolarPosition, getMoonPosition: this.rig.getMoonPosition, getCometPosition: this.rig.getCometPosition,
+      getSolarPosition: this.rig.getSolarPosition, getMoonPosition: this.rig.getMoonPosition,
+      getCometPosition: this.rig.getCometPosition, getSpacecraftPosition: this.rig.getSpacecraftPosition,
     });
     if (this.telemetryEl && nowMs - this.lastTelemetryMs >= 160) {
       this.lastTelemetryMs = nowMs;
@@ -204,6 +202,7 @@ export class OrtiumEngine {
     this.disposed = true;
     this.loop.stop();
     this.resizeObserver.disconnect();
+    document.removeEventListener('visibilitychange', this.onVisibilityChange);
     this.picker.dispose(); this.cam.dispose(); this.cinema.dispose();
     this.labels.dispose(); this.rig.dispose(); this.bundle.disposeEnv();
     const canvas = this.bundle.renderer.domElement;

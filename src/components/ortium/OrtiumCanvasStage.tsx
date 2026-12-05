@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { OrtiumEngine } from '../../engine/OrtiumEngine';
-import type { OrtiumMode, ObservatoryFilter, PickedBody, VaultStarDTO } from '../../engine/types';
+import type { GraphicsQuality, ObservatoryFilter, OrtiumMode, PickedBody, VaultStarDTO } from '../../engine/types';
 import type { TimeScale } from '../../hooks/useOrtiumHudState';
 import { Kbd } from '../../ui/Kbd';
 import { Surface } from '../../ui/Surface';
@@ -15,6 +15,7 @@ interface OrtiumCanvasStageProps {
   orbitsVisible: boolean;
   orbitalMotion: boolean;
   timeScale: TimeScale;
+  quality: GraphicsQuality;
   labelsVisible: boolean;
   zenMode: boolean;
   paused?: boolean;
@@ -35,6 +36,7 @@ export function OrtiumCanvasStage({
   orbitsVisible,
   orbitalMotion,
   timeScale,
+  quality,
   labelsVisible,
   zenMode,
   paused = false,
@@ -88,6 +90,7 @@ export function OrtiumCanvasStage({
   useEffect(() => { engineRef.current?.setOrbitsVisible(orbitsVisible); }, [orbitsVisible, engineRef]);
   useEffect(() => { engineRef.current?.setOrbitalMotion(orbitalMotion); }, [orbitalMotion, engineRef]);
   useEffect(() => { engineRef.current?.setTimeScale(timeScale); }, [timeScale, engineRef]);
+  useEffect(() => { engineRef.current?.setQuality(quality); }, [quality, engineRef]);
   useEffect(() => { engineRef.current?.setLabelsVisible(labelsVisible && !zenMode); }, [labelsVisible, zenMode, engineRef]);
   useEffect(() => { engineRef.current?.setPaused(paused); }, [paused, engineRef]);
 

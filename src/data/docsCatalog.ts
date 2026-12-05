@@ -98,16 +98,16 @@ export const REALM_DOCS: RealmDocItem[] = [
     mode: 'observatory',
     index: '01',
     title: 'Observatory',
-    summary: '100% 3D J2000 sky with a 40,000-star Galactic River, 3D micro-particle nebulae & M31 Andromeda, Sgr A* lensing, and spectral filters.',
-    detail: '39 catalog stars, 8 constellations, Optical/JWST IR/H-α modes, zero 2D plates, 3D galactic parallax & optical auto-exposure.',
+    summary: '100% 3D J2000 sky with a 40,000-star Galactic River, 22 constellations, sporadic meteors, 3D nebulae & M31 Andromeda, Sgr A* lensing, and spectral filters.',
+    detail: '86 catalog stars, 22 constellations, Optical/JWST IR/H-α modes, sporadic shooting stars, 3D galactic parallax & optical auto-exposure.',
     cta: 'Open Observatory',
   },
   {
     mode: 'system',
     index: '02',
     title: 'Solar System',
-    summary: 'Heliocentric system with live J2000 Keplerian ephemeris, NASA WebP PBR maps, 10 pickable moons, 1P/Halley & Kuiper Belt.',
-    detail: 'Sol solar wind & zodiacal light, 9 worlds (incl. Pluto/Charon), orbit-tracked moons, dynamic comet tails & lunar eclipse.',
+    summary: 'Heliocentric system with elliptical Keplerian orbits, polar auroras, ISS / JWST / Voyager 1 spacecraft, 10 moons, 1P/Halley & Kuiper Belt.',
+    detail: 'Sol solar wind & zodiacal light, 9 worlds, 3 composite 3D probes, polar aurora curtains, J2000 date picker & Scale Comparator.',
     cta: 'Open System',
   },
   {
@@ -138,14 +138,14 @@ export const SHADER_PIPELINE_DOCS: ShaderPassDoc[] = [
     purpose: '100% 3D micro-particle M31, M42, M45, M1 & M57 clouds with real dark-dust occlusion and relativistic Sgr A* gravitational lensing.',
   },
   {
-    layer: 'Planetary PBR, Comets & Solar Wind',
-    technique: 'Worker Sobel + Anti-Solar Tails + J2000 Ephemeris',
-    purpose: 'Off-thread PBR normals, dynamic 1P/Halley ion/dust tails, Parker-spiral solar wind, Kuiper Belt & Earth-shadow lunar eclipse.',
+    layer: 'Keplerian Orbits, Auroras & 3D Spacecraft',
+    technique: 'Elliptical Mechanics + GLSL Auroral Ovals + PBR Probes',
+    purpose: 'True eccentric orbits with perihelion acceleration, magnetic polar auroras on Earth/Jupiter/Saturn, and multi-part ISS, JWST & Voyager 1.',
   },
   {
-    layer: 'Cinema Post-Processing, Filters & Ambience',
-    technique: 'HalfFloat HDR Bloom + JWST IR / H-α + Web Audio',
-    purpose: 'ACES Filmic tone mapping with native HDR bloom, multi-wavelength Observatory filters, Cosmic Tour & spatial drone.',
+    layer: 'Adaptive Quality, Filters & Space Ambience',
+    technique: 'Eco/Std/Ultra GPU Profiles + HalfFloat Bloom + Web Audio',
+    purpose: 'Live DPR & HDR bloom scaling, hidden-tab GPU pause, JWST IR / H-α modes, shooting stars, Photo Mode & Scale Comparator.',
   },
 ];
 
@@ -165,6 +165,7 @@ export const ENGINE_SPECIMENS: SpecimenJump[] = [
   { label: 'M57 Ring Nebula', meta: 'Mag +8.8 · 2,567 ly', optics: '10,000-particle stratified 3D hollow torus & white dwarf core', target: { kind: 'deep-sky', id: 'm57-ring' } },
   { label: 'Moon', meta: '27.32 d · 3,474 km · Earth', optics: 'Pickable orbit-tracked lunar sphere with Earth umbra eclipse', target: { kind: 'moon', id: 'moon' } },
   { label: '1P/Halley', meta: '75.3 yr · Periodic Comet', optics: 'Inclined ellipse with live anti-solar ion & golden dust tails', target: { kind: 'comet', id: 'halley' } },
+  { label: 'James Webb (JWST)', meta: 'Sun–Earth L2 · 1.5M km', optics: '5-layer Kapton sunshield & 18-segment gold primary mirror', target: { kind: 'spacecraft', id: 'jwst' } },
   { label: 'Pluto', meta: '39.48 AU · Kuiper Binary', optics: 'Tombaugh Regio heart, Charon companion & Kuiper Belt', target: { kind: 'planet', id: 'pluto' } },
 ];
 
@@ -206,6 +207,7 @@ export interface ShortcutDoc { keys: string[]; action: string; scope: string; }
 
 export const SHORTCUT_DOCS: ShortcutDoc[] = [
   { keys: ['/'], action: 'Open coordinate & catalog search', scope: '3D Viewport' },
+  { keys: ['K'], action: 'Open 3D Scale Comparator', scope: '3D Viewport' },
   { keys: ['P'], action: 'Open Photo Mode PNG capture', scope: '3D Viewport' },
   { keys: ['H'], action: 'Toggle Zen mode (hide all chrome)', scope: '3D Viewport' },
   { keys: ['R'], action: 'Reset camera to realm home view', scope: '3D Viewport' },

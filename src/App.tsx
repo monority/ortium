@@ -5,6 +5,7 @@ import { CoordinateSearchModal } from './components/ortium/CoordinateSearchModal
 import { IgniteStarModal } from './components/ortium/IgniteStarModal';
 import { OrtiumCanvasStage } from './components/ortium/OrtiumCanvasStage';
 import { PhotoModeModal } from './components/ortium/PhotoModeModal';
+import { ScaleComparatorModal } from './components/ortium/ScaleComparatorModal';
 import { ShareCardModal } from './components/ortium/ShareCardModal';
 import { TopNavBar, type TopNavView } from './components/ortium/TopNavBar';
 import { VaultErrorBanner } from './components/ortium/VaultErrorBanner';
@@ -126,6 +127,7 @@ export default function App() {
   useOrtiumShortcuts({
     enabled: hud.activeModal === null && !docsOpen,
     onOpenSearch: () => hud.setActiveModal('search'),
+    onOpenCompare: () => hud.openCompare(),
     onToggleZen: hud.toggleZen,
     onCapturePhoto: handleCapturePhoto,
     onResetCamera: handleResetCamera,
@@ -153,9 +155,9 @@ export default function App() {
             mode={activeMode} vaultStars={vault.stars}
             constellationsVisible={hud.constellationsVisible} celestialGridVisible={hud.celestialGridVisible}
             observatoryFilter={hud.observatoryFilter} orbitsVisible={hud.orbitsVisible}
-            orbitalMotion={hud.orbitalMotion} timeScale={hud.timeScale} labelsVisible={hud.labelsVisible}
-            zenMode={hud.zenMode} paused={docsOpen} hintDismissed={hud.hintDismissed}
-            engineRef={engineRef} onUserInteract={tour.stopTour}
+            orbitalMotion={hud.orbitalMotion} timeScale={hud.timeScale} quality={hud.quality}
+            labelsVisible={hud.labelsVisible} zenMode={hud.zenMode} paused={docsOpen}
+            hintDismissed={hud.hintDismissed} engineRef={engineRef} onUserInteract={tour.stopTour}
             onSelect={(picked) => { tour.stopTour(); setSelected(picked); syncUrlToSelection(picked); if (picked && hud.audioEnabled) playOpticalTransition(); }}
             onDismissHint={hud.dismissHint}
             onResonateFallback={(id) => { const found = vault.stars.find((s) => s.id === id); if (found) void handleResonate(found); }}
@@ -172,23 +174,12 @@ export default function App() {
           </div>
         ) : (
           <BottomControlDock
-            mode={activeMode} selected={selected} vaultStars={vault.stars}
-            constellationsVisible={hud.constellationsVisible} celestialGridVisible={hud.celestialGridVisible}
-            observatoryFilter={hud.observatoryFilter} orbitsVisible={hud.orbitsVisible}
-            orbitalMotion={hud.orbitalMotion} timeScale={hud.timeScale}
-            ephemerisIso={hud.ephemerisIso} ephemerisDate={hud.ephemerisDate}
-            labelsVisible={hud.labelsVisible} audioEnabled={hud.audioEnabled}
-            tourActive={tour.tourActive} zenMode={hud.zenMode}
-            busyAction={vault.busyAction} feedbackMessage={vault.feedback}
-            onSelectTarget={handleSelectTarget}
-            onToggleConstellations={hud.toggleConstellations} onToggleCelestialGrid={hud.toggleCelestialGrid}
-            onCycleObservatoryFilter={hud.cycleObservatoryFilter}
-            onToggleOrbits={hud.toggleOrbits} onToggleMotion={hud.toggleMotion} onCycleTimeScale={hud.cycleTimeScale}
-            onApplyEphemerisDate={handleApplyEphemerisDate}
+            mode={activeMode} selected={selected} vaultStars={vault.stars} hud={hud}
+            tourActive={tour.tourActive} busyAction={vault.busyAction} feedbackMessage={vault.feedback}
+            onSelectTarget={handleSelectTarget} onApplyEphemerisDate={handleApplyEphemerisDate}
             onDriftRandom={handleDriftRandom} onToggleTour={tour.toggleTour}
-            onToggleLabels={hud.toggleLabels} onToggleAudio={hud.toggleAudio}
-            onToggleZen={hud.toggleZen} onCapturePhoto={handleCapturePhoto}
-            onOpenSearch={() => hud.setActiveModal('search')} onResetCamera={handleResetCamera}
+            onCapturePhoto={handleCapturePhoto} onOpenSearch={() => hud.setActiveModal('search')}
+            onOpenCompare={hud.openCompare} onResetCamera={handleResetCamera}
             onResonate={handleResonate} onShareSelected={() => hud.setActiveModal('share')}
             onReport={handleReport} onDelete={handleDelete}
           />
@@ -212,6 +203,10 @@ export default function App() {
       <PhotoModeModal
         open={hud.activeModal === 'photo'} snapshot={snapshot} mode={activeMode}
         selected={selected} vaultStars={vault.stars} ephemerisDate={hud.ephemerisDate}
+        onClose={handleCloseModal}
+      />
+      <ScaleComparatorModal
+        open={hud.activeModal === 'compare'} initialLeftId={hud.compareBodyId}
         onClose={handleCloseModal}
       />
     </div>

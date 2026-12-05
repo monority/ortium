@@ -1,51 +1,30 @@
 import {
   Aperture,
-  Calendar,
   FastForward,
   Globe,
   Orbit,
   Pause,
   Play,
   RotateCcw,
+  Scale,
   Sparkles,
   Tag,
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import {
-  EPHEMERIS_MAX_ISO,
-  EPHEMERIS_MIN_ISO,
-  EPHEMERIS_PRESETS,
-  toIsoDateInput,
-} from '../../data/ephemerisJ2000';
-import type { OrtiumMode, ObservatoryFilter } from '../../engine/types';
-import type { TimeScale } from '../../hooks/useOrtiumHudState';
+import type { GraphicsQuality, ObservatoryFilter, OrtiumMode } from '../../engine/types';
+import type { OrtiumHudState } from '../../hooks/useOrtiumHudState';
 import { Button } from '../../ui/Button';
-import { Input } from '../../ui/Input';
 import { Kbd } from '../../ui/Kbd';
+import { SegmentedTabs, type TabOption } from '../../ui/SegmentedTabs';
 import { Surface } from '../../ui/Surface';
+import { EphemerisControlBlock } from './EphemerisControlBlock';
 
 interface ControlsPopoverProps {
   mode: OrtiumMode;
-  constellationsVisible: boolean;
-  celestialGridVisible: boolean;
-  observatoryFilter: ObservatoryFilter;
-  orbitsVisible: boolean;
-  orbitalMotion: boolean;
-  timeScale: TimeScale;
-  ephemerisIso: string;
-  ephemerisDate: string | null;
-  labelsVisible: boolean;
-  audioEnabled: boolean;
-  onToggleConstellations: () => void;
-  onToggleCelestialGrid: () => void;
-  onCycleObservatoryFilter: () => void;
-  onToggleOrbits: () => void;
-  onToggleMotion: () => void;
-  onCycleTimeScale: () => void;
+  hud: OrtiumHudState;
   onApplyEphemerisDate: (iso?: string) => void;
-  onToggleLabels: () => void;
-  onToggleAudio: () => void;
+  onOpenCompare: () => void;
   onResetCamera: () => void;
 }
 
@@ -54,6 +33,12 @@ const FILTER_LABELS: Record<ObservatoryFilter, string> = {
   infrared: 'JWST IR',
   'h-alpha': 'H-α / X-Ray',
 };
+
+const QUALITY_OPTIONS: TabOption<GraphicsQuality>[] = [
+  { id: 'eco', label: 'Eco' },
+  { id: 'standard', label: 'Std' },
+  { id: 'ultra', label: 'Ultra' },
+];
 
 function ControlRow({ label, control }: { label: string; control: React.ReactNode }) {
   return (
@@ -64,113 +49,83 @@ function ControlRow({ label, control }: { label: string; control: React.ReactNod
   );
 }
 
-export function ControlsPopover(p: ControlsPopoverProps) {
-  const todayIso = toIsoDateInput();
-
+export function ControlsPopover({
+  mode,
+  hud,
+  onApplyEphemerisDate,
+  onOpenCompare,
+  onResetCamera,
+}: ControlsPopoverProps) {
   return (
-    <Surface elevation="raised" className="mr-animate-in w-[min(284px,calc(100vw-1.5rem))] overflow-hidden">
+    <Surface elevation="raised" className="mr-animate-in w-[min(292px,calc(100vw-1.5rem))] overflow-hidden">
       <div className="border-b border-[var(--mr-border-subtle)] px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--mr-text-tertiary)]">
         Viewport Controls
       </div>
 
       <div className="divide-y divide-[var(--mr-border-subtle)]">
-        {p.mode === 'observatory' && (
+        {mode === 'observatory' && (
           <>
             <ControlRow
               label="Constellations"
               control={
-                <Button variant={p.constellationsVisible ? 'secondary' : 'ghost'} size="xs" onClick={p.onToggleConstellations}>
+                <Button variant={hud.constellationsVisible ? 'secondary' : 'ghost'} size="xs" onClick={hud.toggleConstellations}>
                   <Sparkles className="h-3.5 w-3.5" />
-                  {p.constellationsVisible ? 'Shown' : 'Hidden'}
+                  {hud.constellationsVisible ? 'Shown' : 'Hidden'}
                 </Button>
               }
             />
             <ControlRow
               label="Celestial Grid"
               control={
-                <Button variant={p.celestialGridVisible ? 'secondary' : 'ghost'} size="xs" onClick={p.onToggleCelestialGrid}>
+                <Button variant={hud.celestialGridVisible ? 'secondary' : 'ghost'} size="xs" onClick={hud.toggleCelestialGrid}>
                   <Globe className="h-3.5 w-3.5" />
-                  {p.celestialGridVisible ? 'RA/Dec' : 'Hidden'}
+                  {hud.celestialGridVisible ? 'RA/Dec' : 'Hidden'}
                 </Button>
               }
             />
             <ControlRow
               label="Spectral Band"
               control={
-                <Button variant={p.observatoryFilter !== 'optical' ? 'secondary' : 'outline'} size="xs" onClick={p.onCycleObservatoryFilter}>
+                <Button variant={hud.observatoryFilter !== 'optical' ? 'secondary' : 'outline'} size="xs" onClick={hud.cycleObservatoryFilter}>
                   <Aperture className="h-3.5 w-3.5" />
-                  {FILTER_LABELS[p.observatoryFilter]}
+                  {FILTER_LABELS[hud.observatoryFilter]}
                 </Button>
               }
             />
           </>
         )}
 
-        {p.mode === 'system' && (
+        {mode === 'system' && (
           <>
-            <div className="space-y-2 px-3 py-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-xs text-[var(--mr-text-secondary)]">
-                  <Calendar className="h-3.5 w-3.5 text-[var(--mr-text-tertiary)]" />
-                  Ephemeris J2000
-                </span>
-                <span className="font-mono text-[10px] text-[var(--mr-accent-solid)] tabular-nums">
-                  {p.ephemerisDate ?? 'Live'}
-                </span>
-              </div>
-              <Input
-                type="date"
-                min={EPHEMERIS_MIN_ISO}
-                max={EPHEMERIS_MAX_ISO}
-                value={p.ephemerisIso}
-                aria-label="Solar System J2000 date"
-                onChange={(e) => { if (e.target.value) p.onApplyEphemerisDate(e.target.value); }}
-                className="h-8 px-2 font-mono text-xs tabular-nums"
-              />
-              <div className="flex flex-wrap gap-1">
-                <Button
-                  variant={p.ephemerisIso === todayIso && p.ephemerisDate ? 'secondary' : 'outline'}
-                  size="xs"
-                  onClick={() => p.onApplyEphemerisDate()}
-                >
-                  Today
-                </Button>
-                {EPHEMERIS_PRESETS.map((preset) => (
-                  <Button
-                    key={preset.id}
-                    variant={p.ephemerisIso === preset.isoDate && p.ephemerisDate ? 'secondary' : 'outline'}
-                    size="xs"
-                    onClick={() => p.onApplyEphemerisDate(preset.isoDate)}
-                  >
-                    {preset.label}
-                  </Button>
-                ))}
-              </div>
-            </div>
+            <EphemerisControlBlock
+              ephemerisIso={hud.ephemerisIso}
+              ephemerisDate={hud.ephemerisDate}
+              onApplyDate={onApplyEphemerisDate}
+            />
             <ControlRow
               label="Orbital Paths"
               control={
-                <Button variant={p.orbitsVisible ? 'secondary' : 'ghost'} size="xs" onClick={p.onToggleOrbits}>
+                <Button variant={hud.orbitsVisible ? 'secondary' : 'ghost'} size="xs" onClick={hud.toggleOrbits}>
                   <Orbit className="h-3.5 w-3.5" />
-                  {p.orbitsVisible ? 'Shown' : 'Hidden'}
+                  {hud.orbitsVisible ? 'Shown' : 'Hidden'}
                 </Button>
               }
             />
             <ControlRow
               label="Simulation"
               control={
-                <Button variant={p.orbitalMotion ? 'secondary' : 'ghost'} size="xs" onClick={p.onToggleMotion}>
-                  {p.orbitalMotion ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-                  {p.orbitalMotion ? 'Playing' : 'Paused'}
+                <Button variant={hud.orbitalMotion ? 'secondary' : 'ghost'} size="xs" onClick={hud.toggleMotion}>
+                  {hud.orbitalMotion ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+                  {hud.orbitalMotion ? 'Playing' : 'Paused'}
                 </Button>
               }
             />
             <ControlRow
               label="Time Scale"
               control={
-                <Button variant={p.timeScale !== 1 ? 'secondary' : 'outline'} size="xs" onClick={p.onCycleTimeScale}>
+                <Button variant={hud.timeScale !== 1 ? 'secondary' : 'outline'} size="xs" onClick={hud.cycleTimeScale}>
                   <FastForward className="h-3.5 w-3.5" />
-                  {p.timeScale}×
+                  {hud.timeScale}×
                 </Button>
               }
             />
@@ -178,11 +133,35 @@ export function ControlsPopover(p: ControlsPopoverProps) {
         )}
 
         <ControlRow
+          label="Graphics"
+          control={
+            <SegmentedTabs
+              variant="segmented"
+              options={QUALITY_OPTIONS}
+              value={hud.quality}
+              onChange={hud.setQuality}
+              ariaLabel="Graphics quality preset"
+            />
+          }
+        />
+
+        <ControlRow
+          label="Size Comparator"
+          control={
+            <Button variant="outline" size="xs" onClick={onOpenCompare}>
+              <Scale className="h-3.5 w-3.5" />
+              Compare
+              <Kbd>K</Kbd>
+            </Button>
+          }
+        />
+
+        <ControlRow
           label="3D Callouts"
           control={
-            <Button variant={p.labelsVisible ? 'secondary' : 'ghost'} size="xs" onClick={p.onToggleLabels}>
+            <Button variant={hud.labelsVisible ? 'secondary' : 'ghost'} size="xs" onClick={hud.toggleLabels}>
               <Tag className="h-3.5 w-3.5" />
-              {p.labelsVisible ? 'On' : 'Off'}
+              {hud.labelsVisible ? 'On' : 'Off'}
             </Button>
           }
         />
@@ -190,9 +169,9 @@ export function ControlsPopover(p: ControlsPopoverProps) {
         <ControlRow
           label="Space Ambience"
           control={
-            <Button variant={p.audioEnabled ? 'secondary' : 'ghost'} size="xs" onClick={p.onToggleAudio}>
-              {p.audioEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-              {p.audioEnabled ? 'On' : 'Muted'}
+            <Button variant={hud.audioEnabled ? 'secondary' : 'ghost'} size="xs" onClick={hud.toggleAudio}>
+              {hud.audioEnabled ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
+              {hud.audioEnabled ? 'On' : 'Muted'}
             </Button>
           }
         />
@@ -200,7 +179,7 @@ export function ControlsPopover(p: ControlsPopoverProps) {
         <ControlRow
           label="Camera Frame"
           control={
-            <Button variant="outline" size="xs" onClick={p.onResetCamera}>
+            <Button variant="outline" size="xs" onClick={onResetCamera}>
               <RotateCcw className="h-3.5 w-3.5" />
               Reset
               <Kbd>R</Kbd>

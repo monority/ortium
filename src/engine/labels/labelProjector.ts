@@ -1,12 +1,7 @@
 import * as THREE from 'three';
 import {
-  HALLEY_COMET,
-  OBSERVATORY_STARS,
-  SOL_BODY,
-  SOLAR_MOONS,
-  SOLAR_PLANETS,
-  type MoonKey,
-  type PlanetKey,
+  HALLEY_COMET, OBSERVATORY_STARS, SOL_BODY, SOLAR_MOONS, SOLAR_PLANETS, SPACECRAFT_CATALOG,
+  type MoonKey, type PlanetKey, type SpacecraftKey,
 } from '../../data/celestialCatalog';
 import { DEEP_SKY_OBJECTS } from '../../data/deepSkyCatalog';
 import type { OrtiumMode, PickedBody, VaultStarDTO } from '../types';
@@ -31,6 +26,7 @@ export interface LabelProjector {
     getSolarPosition?: (id: 'sol' | PlanetKey, out: THREE.Vector3) => boolean;
     getMoonPosition?: (id: MoonKey, out: THREE.Vector3) => boolean;
     getCometPosition?: (out: THREE.Vector3) => boolean;
+    getSpacecraftPosition?: (id: SpacecraftKey, out: THREE.Vector3) => boolean;
   }) => void;
   dispose: () => void;
 }
@@ -135,7 +131,7 @@ export function createLabelProjector(overlayEl: HTMLElement): LabelProjector {
     setConstellationsVisible(next) { constellationsVisible = next; dirty = true; if (!next) hideConstellations(); },
     setVaultStars(stars) { topVaultStars = [...stars].sort((a, b) => b.luminosity - a.luminosity).slice(0, 8); dirty = true; },
     markDirty() { dirty = true; },
-    update({ mode, selected, camera, width, height, getSolarPosition, getMoonPosition, getCometPosition }) {
+    update({ mode, selected, camera, width, height, getSolarPosition, getMoonPosition, getCometPosition, getSpacecraftPosition }) {
       if (width <= 0 || height <= 0) return;
       const now = performance.now();
       if (!dirty && !hasCameraChanged(camera, camCache) && !(mode === 'system' && now - lastUpdateMs >= 40)) return;
@@ -180,7 +176,9 @@ export function createLabelProjector(overlayEl: HTMLElement): LabelProjector {
         hideConstellations();
         if (mode === 'system' && getSolarPosition) {
           const activeMoon = selected?.kind === 'moon' ? SOLAR_MOONS.find((m) => m.id === selected.id) : undefined;
-          const focusParent: PlanetKey | null = selected?.kind === 'planet' ? selected.id : activeMoon?.parent ?? null;
+          const activeCraft = selected?.kind === 'spacecraft' ? SPACECRAFT_CATALOG.find((c) => c.id === selected.id) : undefined;
+          const focusParent: PlanetKey | null = selected?.kind === 'planet' ? selected.id : activeMoon?.parent ?? activeCraft?.parentPlanet ?? null;
+          if (activeCraft && getSpacecraftPosition?.(activeCraft.id, _pos)) tryPlace(activeCraft.name, activeCraft.orbitLabel, true);
           if (activeMoon && getMoonPosition?.(activeMoon.id, _pos)) tryPlace(activeMoon.name, activeMoon.orbitalPeriod, true);
           if (selected?.kind === 'comet' && getCometPosition?.(_pos)) tryPlace(HALLEY_COMET.name, HALLEY_COMET.orbitalPeriod, true);
           _pos.set(0, 0, 0); tryPlace(SOL_BODY.name, undefined, selected?.kind === 'sol');
@@ -190,12 +188,15 @@ export function createLabelProjector(overlayEl: HTMLElement): LabelProjector {
               tryPlace(planet.name, active ? planet.distanceAu : undefined, active);
             }
           }
+          for (const craft of SPACECRAFT_CATALOG) {
+            if (craft.id !== activeCraft?.id && getSpacecraftPosition?.(craft.id, _pos)) {
+              if (!craft.parentPlanet || focusParent === craft.parentPlanet) tryPlace(craft.name, undefined, false);
+            }
+          }
           if (selected?.kind !== 'comet' && getCometPosition?.(_pos)) tryPlace(HALLEY_COMET.name, undefined, false);
           if (focusParent && getMoonPosition) {
             for (const moon of SOLAR_MOONS) {
-              if (moon.parent === focusParent && moon.id !== activeMoon?.id && getMoonPosition(moon.id, _pos)) {
-                tryPlace(moon.name, undefined, false);
-              }
+              if (moon.parent === focusParent && moon.id !== activeMoon?.id && getMoonPosition(moon.id, _pos)) tryPlace(moon.name, undefined, false);
             }
           }
         } else if (mode === 'vault') {

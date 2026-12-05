@@ -1,14 +1,12 @@
 import * as THREE from 'three';
 import type { MoonKey, PlanetSpec } from '../../data/celestialCatalog';
-import {
-  createAtmosphereMaterial,
-  createFrontAtmosphereHazeMaterial,
-  createPlanetaryRingMaterial,
-} from '../shaders/atmosphereShader';
+import { computeKeplerPoint, meanToTrueAnomaly } from '../../data/keplerOrbit';
+import { createAtmosphereMaterial, createFrontAtmosphereHazeMaterial, createPlanetaryRingMaterial } from '../shaders/atmosphereShader';
 import { createEarthCloudMaterial } from '../shaders/earthCloudShader';
 import { createEarthNightMaterial } from '../shaders/earthNightShader';
 import { createDirectionalOrbitLoop } from '../shaders/orbitTrailShader';
 import { applyPlanetPbrPatch } from '../shaders/planetPbrPatch';
+import { createPolarAuroraMaterial } from '../shaders/polarAuroraShader';
 import { createProceduralMoonTexture } from '../textures/moonSurfaceTextures';
 import { hasPlanetPhotoTexture, loadPlanetPhotoTexture } from '../textures/planetAssetLoader';
 import { derivePlanetSurfaceMapsAsync } from '../textures/planetSurfaceMaps';
@@ -46,6 +44,7 @@ export function createPlanetRuntime(params: {
 }): PlanetRuntime {
   const { spec, sharedSphereGeo, proxyGeo, proxyMat, maxAnisotropy, isSoftwareGl } = params;
   const isEarth = spec.id === 'earth';
+  const periRad = THREE.MathUtils.degToRad(spec.perihelionDeg);
 
   const orbitPlane = new THREE.Group();
   if (spec.orbitInclinationDeg) {
@@ -54,8 +53,7 @@ export function createPlanetRuntime(params: {
   }
 
   const { loop: orbitLine, material: orbitMat } = createDirectionalOrbitLoop(
-    spec.orbitRadius,
-    spec.atmosphereHex ?? spec.baseHex,
+    spec.orbitRadius, spec.atmosphereHex ?? spec.baseHex, spec.eccentricity, periRad,
   );
   const pivot = new THREE.Group();
   const tiltGroup = new THREE.Group();
@@ -87,6 +85,7 @@ export function createPlanetRuntime(params: {
   let nightMat: THREE.ShaderMaterial | undefined;
   let cloudMesh: THREE.Mesh | undefined;
   let cloudMat: THREE.ShaderMaterial | undefined;
+  let auroraMat: THREE.ShaderMaterial | undefined;
   let disposed = false;
 
   if (isEarth) {
@@ -96,34 +95,36 @@ export function createPlanetRuntime(params: {
     nightMesh.scale.setScalar(spec.radius * 1.004);
     tiltGroup.add(nightMesh);
   }
+  if (spec.auroraColors) {
+    auroraMat = createPolarAuroraMaterial(spec.auroraColors[0], spec.auroraColors[1], isEarth ? 0.72 : 0.54);
+    disposableMats.push(auroraMat);
+    const auroraMesh = new THREE.Mesh(sharedSphereGeo, auroraMat);
+    auroraMesh.scale.set(spec.radius * 1.028, spec.radius * 1.028 * polarY, spec.radius * 1.028);
+    tiltGroup.add(auroraMesh);
+  }
 
   if (hasPlanetPhotoTexture(spec.id)) {
-    void loadPlanetPhotoTexture(spec.id, maxAnisotropy, isSoftwareGl)
-      .then(async (tex) => {
-        if (disposed) { tex.dispose(); return; }
-        disposableTex.push(tex);
-        surfaceMat.color.setHex(0xffffff);
-        surfaceMat.map = tex;
-        surfaceMat.needsUpdate = true;
-
-        const derived = await derivePlanetSurfaceMapsAsync(tex, spec.id, maxAnisotropy, isSoftwareGl);
-        if (!derived) return;
-        if (disposed) { derived.normalMap.dispose(); derived.roughnessMap?.dispose(); derived.landMask?.dispose(); return; }
-        disposableTex.push(derived.normalMap);
-        surfaceMat.normalMap = derived.normalMap;
-        surfaceMat.normalScale.setScalar(getNormalScale(spec.id));
-        if (derived.roughnessMap) { disposableTex.push(derived.roughnessMap); surfaceMat.roughnessMap = derived.roughnessMap; surfaceMat.roughness = 1.0; }
-        if (derived.landMask && nightMat) { disposableTex.push(derived.landMask); nightMat.uniforms.uLandMask.value = derived.landMask; nightMat.uniforms.uHasLandMask.value = 1; }
-        surfaceMat.needsUpdate = true;
-      })
-      .catch(() => {});
+    void loadPlanetPhotoTexture(spec.id, maxAnisotropy, isSoftwareGl).then(async (tex) => {
+      if (disposed) { tex.dispose(); return; }
+      disposableTex.push(tex);
+      surfaceMat.color.setHex(0xffffff);
+      surfaceMat.map = tex;
+      surfaceMat.needsUpdate = true;
+      const derived = await derivePlanetSurfaceMapsAsync(tex, spec.id, maxAnisotropy, isSoftwareGl);
+      if (!derived) return;
+      if (disposed) { derived.normalMap.dispose(); derived.roughnessMap?.dispose(); derived.landMask?.dispose(); return; }
+      disposableTex.push(derived.normalMap);
+      surfaceMat.normalMap = derived.normalMap;
+      surfaceMat.normalScale.setScalar(getNormalScale(spec.id));
+      if (derived.roughnessMap) { disposableTex.push(derived.roughnessMap); surfaceMat.roughnessMap = derived.roughnessMap; surfaceMat.roughness = 1.0; }
+      if (derived.landMask && nightMat) { disposableTex.push(derived.landMask); nightMat.uniforms.uLandMask.value = derived.landMask; nightMat.uniforms.uHasLandMask.value = 1; }
+      surfaceMat.needsUpdate = true;
+    }).catch(() => {});
   } else if (spec.id === 'pluto') {
     const tex = createProceduralMoonTexture('pluto', isSoftwareGl);
     disposableTex.push(tex);
     surfaceMat.color.setHex(0xffffff);
-    surfaceMat.map = tex;
-    surfaceMat.bumpMap = tex;
-    surfaceMat.bumpScale = 0.08;
+    surfaceMat.map = tex; surfaceMat.bumpMap = tex; surfaceMat.bumpScale = 0.08;
     surfaceMat.needsUpdate = true;
   }
 
@@ -137,7 +138,6 @@ export function createPlanetRuntime(params: {
     cloudMesh.scale.setScalar(spec.radius * 1.019);
     tiltGroup.add(cloudMesh);
   }
-
   if (spec.atmosphereHex) {
     const baseI = spec.atmosphereIntensity ?? 0.65;
     const sunsetHex = isEarth ? '#FF7D3B' : spec.id === 'mars' ? '#FF9A66' : spec.atmosphereHex;
@@ -162,8 +162,7 @@ export function createPlanetRuntime(params: {
       tintB: spec.id === 'saturn' ? '#927B5A' : '#4C7E8C',
       cassiniStrength: spec.id === 'saturn' ? 0.96 : 0.35,
     });
-    disposableGeos.push(ringGeo);
-    disposableMats.push(ringMat);
+    disposableGeos.push(ringGeo); disposableMats.push(ringMat);
     const ringMesh = new THREE.Mesh(ringGeo, ringMat);
     ringMesh.rotation.x = Math.PI / 2;
     tiltGroup.add(ringMesh);
@@ -176,40 +175,46 @@ export function createPlanetRuntime(params: {
   pivot.add(proxy);
 
   let angle = spec.initialAngle;
-  const syncOrbitPosition = () => {
-    pivot.position.set(Math.cos(angle) * spec.orbitRadius, 0, Math.sin(angle) * spec.orbitRadius);
+  let lastSyncedAngle = Number.NaN;
+  let speedFactor = 1;
+
+  const syncOrbitPosition = (force = false) => {
+    if (!force && angle === lastSyncedAngle) return;
+    lastSyncedAngle = angle;
+    const pt = computeKeplerPoint(spec.orbitRadius, spec.eccentricity, periRad, angle);
+    speedFactor = pt.speedFactor;
+    pivot.position.set(pt.x, 0, pt.z);
     orbitMat.uniforms.uPlanetAngle.value = angle;
     pivot.updateWorldMatrix(true, false);
     pivot.getWorldPosition(_worldPos);
     pbrUniforms.uOrtiumPlanetCenter.value.copy(_worldPos);
     if (ringMat) ringMat.uniforms.uPlanetCenter.value.copy(_worldPos);
   };
-  syncOrbitPosition();
+  syncOrbitPosition(true);
 
   return {
     spec, orbitPlane, orbitLine, proxy,
     moonProxies: moonSystem?.pickProxies ?? [],
-    setAngle(rad) { angle = rad; syncOrbitPosition(); },
+    setAngle(rad) { angle = meanToTrueAnomaly(rad - periRad, spec.eccentricity); syncOrbitPosition(true); },
     getWorldPosition(out) { pivot.getWorldPosition(out); },
     getMoonPosition: (id, out) => moonSystem?.getMoonPosition(id, out) ?? false,
     getMoonRadius: (id) => moonSystem?.getMoonRadius(id) ?? null,
     update(dt, elapsed, running, timeScale) {
-      if (running) angle += spec.orbitSpeed * dt * timeScale * 0.24;
-      syncOrbitPosition();
+      if (running) { angle += spec.orbitSpeed * dt * timeScale * 0.24 * speedFactor; syncOrbitPosition(); }
       moonSystem?.update(dt, running, timeScale, _worldPos);
       const spin = spec.rotationSpeed * dt * 0.35;
       bodyMesh.rotation.y += spin;
       if (nightMesh) nightMesh.rotation.y += spin;
       if (cloudMesh) cloudMesh.rotation.y += spec.rotationSpeed * dt * 0.42;
       if (cloudMat) cloudMat.uniforms.uTime.value = elapsed;
+      if (auroraMat) auroraMat.uniforms.uTime.value = elapsed;
       pbrUniforms.uOrtiumTime.value = elapsed;
     },
     dispose() {
-      disposed = true;
-      moonSystem?.dispose();
-      for (const t of disposableTex) t.dispose();
-      for (const geo of disposableGeos) geo.dispose();
-      for (const mat of disposableMats) mat.dispose();
+      disposed = true; moonSystem?.dispose();
+      disposableTex.forEach((t) => t.dispose());
+      disposableGeos.forEach((g) => g.dispose());
+      disposableMats.forEach((m) => m.dispose());
     },
   };
 }

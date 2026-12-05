@@ -1,6 +1,6 @@
 import { Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { HALLEY_COMET, OBSERVATORY_STARS, SOL_BODY, SOLAR_MOONS, SOLAR_PLANETS } from '../../data/celestialCatalog';
+import { HALLEY_COMET, OBSERVATORY_STARS, SOL_BODY, SOLAR_MOONS, SOLAR_PLANETS, SPACECRAFT_CATALOG } from '../../data/celestialCatalog';
 import { DEEP_SKY_OBJECTS } from '../../data/deepSkyCatalog';
 import type { PickedBody, VaultStarDTO } from '../../engine/types';
 import { Dialog } from '../../ui/Dialog';
@@ -70,6 +70,13 @@ export function CoordinateSearchModal({
         section: 'Solar System',
         target: { kind: 'comet', id: 'halley' },
       },
+      ...SPACECRAFT_CATALOG.map((c) => ({
+        key: `craft:${c.id}`,
+        title: `${c.name} · ${c.designation}`,
+        meta: `${c.classification} · ${c.orbitLabel}`,
+        section: 'Solar System' as const,
+        target: { kind: 'spacecraft' as const, id: c.id },
+      })),
       ...SOLAR_MOONS.map((m) => ({
         key: `moon:${m.id}`,
         title: m.name,
@@ -117,7 +124,7 @@ export function CoordinateSearchModal({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search Sirius, M1 Crab, Moon, Titan, Halley, Pluto, or a Vault title..."
+            placeholder="Search Sirius, JWST, ISS, Voyager 1, M31, Titan, Halley, or a Vault title..."
             className="pl-8"
           />
         </div>

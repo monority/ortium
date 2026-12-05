@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import {
   Camera, ChevronUp, Compass, Eye, EyeOff, Play, Search, Shuffle, SlidersHorizontal, Square,
 } from 'lucide-react';
-import type { OrtiumMode, ObservatoryFilter, PickedBody, VaultStarDTO } from '../../engine/types';
-import type { TimeScale } from '../../hooks/useOrtiumHudState';
+import type { OrtiumMode, PickedBody, VaultStarDTO } from '../../engine/types';
+import type { OrtiumHudState } from '../../hooks/useOrtiumHudState';
 import { Button } from '../../ui/Button';
 import { Kbd } from '../../ui/Kbd';
 import { Surface } from '../../ui/Surface';
@@ -18,35 +18,17 @@ interface BottomControlDockProps {
   mode: OrtiumMode;
   selected: PickedBody | null;
   vaultStars: VaultStarDTO[];
-  constellationsVisible: boolean;
-  celestialGridVisible: boolean;
-  observatoryFilter: ObservatoryFilter;
-  orbitsVisible: boolean;
-  orbitalMotion: boolean;
-  timeScale: TimeScale;
-  ephemerisIso: string;
-  ephemerisDate: string | null;
-  labelsVisible: boolean;
-  audioEnabled: boolean;
+  hud: OrtiumHudState;
   tourActive: boolean;
-  zenMode: boolean;
   busyAction: boolean;
   feedbackMessage: string | null;
   onSelectTarget: (target: PickedBody | null) => void;
-  onToggleConstellations: () => void;
-  onToggleCelestialGrid: () => void;
-  onCycleObservatoryFilter: () => void;
-  onToggleOrbits: () => void;
-  onToggleMotion: () => void;
-  onCycleTimeScale: () => void;
   onApplyEphemerisDate: (iso?: string) => void;
   onDriftRandom: () => void;
   onToggleTour: () => void;
-  onToggleLabels: () => void;
-  onToggleAudio: () => void;
-  onToggleZen: () => void;
   onCapturePhoto: () => void;
   onOpenSearch: () => void;
+  onOpenCompare: (bodyId?: string) => void;
   onResetCamera: () => void;
   onResonate: (star: VaultStarDTO) => void;
   onShareSelected: () => void;
@@ -55,10 +37,11 @@ interface BottomControlDockProps {
 }
 
 export function BottomControlDock(props: BottomControlDockProps) {
+  const { hud } = props;
   const [popover, setPopover] = useState<ActivePopover>(null);
   const dockRef = useRef<HTMLDivElement | null>(null);
 
-  useEffect(() => { setPopover(null); }, [props.mode, props.zenMode]);
+  useEffect(() => { setPopover(null); }, [props.mode, hud.zenMode]);
 
   useEffect(() => {
     if (!popover) return;
@@ -74,7 +57,7 @@ export function BottomControlDock(props: BottomControlDockProps) {
     };
   }, [popover]);
 
-  if (props.zenMode) {
+  if (hud.zenMode) {
     return (
       <div className="fixed bottom-4 right-4 z-30 flex items-center gap-2 sm:bottom-5 sm:right-5">
         <Button variant="secondary" size="sm" onClick={props.onCapturePhoto} title="Photo Mode (P)">
@@ -82,7 +65,7 @@ export function BottomControlDock(props: BottomControlDockProps) {
           <span className="hidden sm:inline">Capture</span>
           <Kbd>P</Kbd>
         </Button>
-        <Button variant="secondary" size="sm" onClick={props.onToggleZen}>
+        <Button variant="secondary" size="sm" onClick={hud.toggleZen}>
           <Eye className="h-3.5 w-3.5" />
           Show HUD
           <Kbd>H</Kbd>
@@ -106,6 +89,7 @@ export function BottomControlDock(props: BottomControlDockProps) {
             onClose={() => props.onSelectTarget(null)}
             onResonate={props.onResonate}
             onShare={props.onShareSelected}
+            onCompareBody={props.onOpenCompare}
             onReport={props.onReport}
             onDelete={props.onDelete}
           />
@@ -129,25 +113,9 @@ export function BottomControlDock(props: BottomControlDockProps) {
             <div className="absolute bottom-[calc(100%+10px)] right-0 max-w-[calc(100vw-1.5rem)]">
               <ControlsPopover
                 mode={props.mode}
-                constellationsVisible={props.constellationsVisible}
-                celestialGridVisible={props.celestialGridVisible}
-                observatoryFilter={props.observatoryFilter}
-                orbitsVisible={props.orbitsVisible}
-                orbitalMotion={props.orbitalMotion}
-                timeScale={props.timeScale}
-                ephemerisIso={props.ephemerisIso}
-                ephemerisDate={props.ephemerisDate}
-                labelsVisible={props.labelsVisible}
-                audioEnabled={props.audioEnabled}
-                onToggleConstellations={props.onToggleConstellations}
-                onToggleCelestialGrid={props.onToggleCelestialGrid}
-                onCycleObservatoryFilter={props.onCycleObservatoryFilter}
-                onToggleOrbits={props.onToggleOrbits}
-                onToggleMotion={props.onToggleMotion}
-                onCycleTimeScale={props.onCycleTimeScale}
+                hud={hud}
                 onApplyEphemerisDate={props.onApplyEphemerisDate}
-                onToggleLabels={props.onToggleLabels}
-                onToggleAudio={props.onToggleAudio}
+                onOpenCompare={() => { props.onOpenCompare(); setPopover(null); }}
                 onResetCamera={() => { props.onResetCamera(); setPopover(null); }}
               />
             </div>
@@ -205,7 +173,7 @@ export function BottomControlDock(props: BottomControlDockProps) {
 
             <span className="h-4 w-px shrink-0 bg-[var(--mr-border-subtle)]" aria-hidden="true" />
 
-            <Button variant="ghost" size="sm" iconOnly onClick={props.onToggleZen} aria-label="Hide HUD (H)" title="Hide HUD (H)">
+            <Button variant="ghost" size="sm" iconOnly onClick={hud.toggleZen} aria-label="Hide HUD (H)" title="Hide HUD (H)">
               <EyeOff className="h-3.5 w-3.5" />
             </Button>
           </Surface>

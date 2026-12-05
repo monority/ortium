@@ -4,6 +4,7 @@ import {
   SOL_BODY,
   SOLAR_MOONS,
   SOLAR_PLANETS,
+  SPACECRAFT_CATALOG,
 } from '../data/celestialCatalog';
 import { DEEP_SKY_OBJECTS } from '../data/deepSkyCatalog';
 import type { OrtiumMode, PickedBody, VaultStarDTO } from '../engine/types';
@@ -28,6 +29,9 @@ export function resolveTargetLabel(
     return SOLAR_MOONS.find((m) => m.id === selected.id)?.name ?? 'Moon';
   }
   if (selected?.kind === 'comet') return HALLEY_COMET.name;
+  if (selected?.kind === 'spacecraft') {
+    return SPACECRAFT_CATALOG.find((c) => c.id === selected.id)?.name ?? 'Spacecraft';
+  }
   if (selected?.kind === 'vault-star') {
     return vaultStars.find((s) => s.id === selected.id)?.title ?? 'Vault Star';
   }
@@ -47,6 +51,7 @@ export function pickDriftTarget(
     allTargets = [
       { kind: 'sol', id: 'sol' },
       ...SOLAR_PLANETS.map((p) => ({ kind: 'planet' as const, id: p.id })),
+      ...SPACECRAFT_CATALOG.map((c) => ({ kind: 'spacecraft' as const, id: c.id })),
       { kind: 'moon', id: 'moon' },
       { kind: 'moon', id: 'io' },
       { kind: 'moon', id: 'europa' },

@@ -1,4 +1,4 @@
-import { OBSERVATORY_STARS, SOLAR_MOONS, SOLAR_PLANETS } from '../data/celestialCatalog';
+import { OBSERVATORY_STARS, SOLAR_MOONS, SOLAR_PLANETS, SPACECRAFT_CATALOG } from '../data/celestialCatalog';
 import { DEEP_SKY_OBJECTS } from '../data/deepSkyCatalog';
 import type { OrtiumMode, PickedBody } from '../engine/types';
 
@@ -33,6 +33,11 @@ export function parseInitialDeepLink(): ParsedDeepLink {
   }
   if (bodyId === 'halley') {
     return { mode: 'system', target: { kind: 'comet', id: 'halley' } };
+  }
+
+  const craft = SPACECRAFT_CATALOG.find((c) => c.id === bodyId);
+  if (craft) {
+    return { mode: 'system', target: { kind: 'spacecraft', id: craft.id } };
   }
 
   const planet = SOLAR_PLANETS.find((p) => p.id === bodyId);

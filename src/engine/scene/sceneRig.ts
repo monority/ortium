@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { MoonKey, PlanetKey } from '../../data/celestialCatalog';
+import type { MoonKey, PlanetKey, SpacecraftKey } from '../../data/celestialCatalog';
 import { resolveBodyFocus, type FocusResolution } from '../targetFocusResolver';
 import type { OrtiumMode, ObservatoryFilter, PickedBody, VaultStarDTO } from '../types';
 import { createCosmicBackdropLayer } from './cosmicBackdropBuilder';
@@ -18,6 +18,7 @@ export interface SceneRig {
   getSolarPosition: (id: 'sol' | PlanetKey, out: THREE.Vector3) => boolean;
   getMoonPosition: (id: MoonKey, out: THREE.Vector3) => boolean;
   getCometPosition: (out: THREE.Vector3) => boolean;
+  getSpacecraftPosition: (id: SpacecraftKey, out: THREE.Vector3) => boolean;
   getActiveProxies: (mode: OrtiumMode) => THREE.Object3D[];
   getActiveGroup: (mode: OrtiumMode) => THREE.Group;
   applyModeVisibility: (mode: OrtiumMode) => void;
@@ -27,6 +28,7 @@ export interface SceneRig {
   setConstellationsVisible: (visible: boolean) => void;
   setCelestialGridVisible: (visible: boolean) => void;
   setObservatoryFilter: (filter: ObservatoryFilter) => void;
+  setMeteorsEnabled: (enabled: boolean) => void;
   setOrbitsVisible: (visible: boolean) => void;
   setOrbitalMotion: (running: boolean) => void;
   setTimeScale: (scale: number) => void;
@@ -96,6 +98,7 @@ export function createSceneRig(
     getSolarPosition: (id, out) => solarSystem?.getBodyPosition(id, out) ?? false,
     getMoonPosition: (id, out) => solarSystem?.getMoonPosition(id, out) ?? false,
     getCometPosition: (out) => solarSystem?.getCometPosition(out) ?? false,
+    getSpacecraftPosition: (id, out) => solarSystem?.getSpacecraftPosition(id, out) ?? false,
     getActiveProxies: (mode) => {
       if (mode === 'observatory') return observatory.pickProxies;
       if (mode === 'system') return solarSystem?.pickProxies ?? [];
@@ -121,6 +124,7 @@ export function createSceneRig(
     setConstellationsVisible: (visible) => observatory.setConstellationsVisible(visible),
     setCelestialGridVisible: (visible) => observatory.setCelestialGridVisible(visible),
     setObservatoryFilter: (filter) => { backdrop.setFilter(filter); observatory.setFilter(filter); },
+    setMeteorsEnabled: (enabled) => observatory.setMeteorsEnabled(enabled),
     setOrbitsVisible: (visible) => { orbitsVisible = visible; solarSystem?.setOrbitsVisible(visible); },
     setOrbitalMotion: (running) => { orbitalMotion = running; solarSystem?.setOrbitalMotion(running); },
     setTimeScale: (scale) => { timeScale = scale; solarSystem?.setTimeScale(scale); },
@@ -138,7 +142,8 @@ export function createSceneRig(
         const hasFollowPos =
           (selected?.kind === 'planet' && solarSystem.getBodyPosition(selected.id, _targetPos)) ||
           (selected?.kind === 'moon' && solarSystem.getMoonPosition(selected.id, _targetPos)) ||
-          (selected?.kind === 'comet' && solarSystem.getCometPosition(_targetPos));
+          (selected?.kind === 'comet' && solarSystem.getCometPosition(_targetPos)) ||
+          (selected?.kind === 'spacecraft' && solarSystem.getSpacecraftPosition(selected.id, _targetPos));
         if (hasFollowPos) {
           if (hasPrevFollow) {
             _followDelta.subVectors(_targetPos, _prevFollowPos);
