@@ -1,0 +1,82 @@
+/* Monority Docs Shell & Token Swatch Primitives (ui.monority.dev cadence) */
+.mr-docs-link {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0.625rem;
+  border-radius: var(--mr-radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--mr-text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 450;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--mr-duration-state) var(--mr-ease-out),
+    color var(--mr-duration-state) var(--mr-ease-out),
+    border-color var(--mr-duration-state) var(--mr-ease-out);
+}
+.mr-docs-link:hover {
+  color: var(--mr-text-primary);
+  background-color: oklch(1 0 0 / 0.04);
+}
+.mr-docs-link[data-active="true"] {
+  color: var(--mr-text-primary);
+  background-color: var(--mr-bg-surface);
+  border-color: var(--mr-border-subtle);
+  font-weight: 500;
+}
+.mr-docs-link:focus-visible {
+  outline: var(--mr-focus-ring-width) solid var(--mr-focus-ring);
+  outline-offset: var(--mr-focus-ring-offset);
+}
+
+.mr-docs-toc-link {
+  display: block;
+  width: 100%;
+  padding: 0.28rem 0 0.28rem 0.75rem;
+  border: 0;
+  border-left: 1px solid var(--mr-border-subtle);
+  background: transparent;
+  color: var(--mr-text-tertiary);
+  font-size: 0.75rem;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    color var(--mr-duration-state) var(--mr-ease-out),
+    border-color var(--mr-duration-state) var(--mr-ease-out);
+}
+.mr-docs-toc-link:hover {
+  color: var(--mr-text-primary);
+}
+.mr-docs-toc-link[data-active="true"] {
+  color: var(--mr-accent-solid);
+  border-left-color: var(--mr-accent-solid);
+}
+.mr-docs-toc-link:focus-visible {
+  outline: var(--mr-focus-ring-width) solid var(--mr-focus-ring);
+  outline-offset: 2px;
+}
+
+.mr-token-swatch {
+  display: inline-block;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: var(--mr-radius-xs);
+  border: 1px solid var(--mr-border-default);
+  flex-shrink: 0;
+}
+.mr-token-swatch[data-token="bg-canvas"] { background-color: var(--mr-bg-canvas); }
+.mr-token-swatch[data-token="bg-field"] { background-color: var(--mr-bg-field); }
+.mr-token-swatch[data-token="bg-sunken"] { background-color: var(--mr-bg-sunken); }
+.mr-token-swatch[data-token="bg-surface"] { background-color: var(--mr-bg-surface); }
+.mr-token-swatch[data-token="bg-raised"] { background-color: var(--mr-bg-raised); }
+.mr-token-swatch[data-token="text-primary"] { background-color: var(--mr-text-primary); }
+.mr-token-swatch[data-token="text-secondary"] { background-color: var(--mr-text-secondary); }
+.mr-token-swatch[data-token="border-subtle"] { background-color: var(--mr-border-subtle); }
+.mr-token-swatch[data-token="border-default"] { background-color: var(--mr-border-default); }
+.mr-token-swatch[data-token="accent-solid"] { background-color: var(--mr-accent-solid); }
+.mr-token-swatch[data-token="danger-text"] { background-color: var(--mr-danger-text); }

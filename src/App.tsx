@@ -1,0 +1,219 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { DocsShell } from './components/docs/DocsShell';
+import { BottomControlDock } from './components/lumen/BottomControlDock';
+import { CoordinateSearchModal } from './components/lumen/CoordinateSearchModal';
+import { IgniteStarModal } from './components/lumen/IgniteStarModal';
+import { LumenCanvasStage } from './components/lumen/LumenCanvasStage';
+import { ShareCardModal } from './components/lumen/ShareCardModal';
+import { TopNavBar, type TopNavView } from './components/lumen/TopNavBar';
+import { VaultErrorBanner } from './components/lumen/VaultErrorBanner';
+import type { SpectralKey } from './data/celestialCatalog';
+import { computePlanetHeliocentricAngles, formatUtcEphemerisDate } from './data/ephemerisJ2000';
+import { playResonanceChime } from './engine/audio/resonanceAudio';
+import { playOpticalTransition } from './engine/audio/spaceAmbienceAudio';
+import type { LumenEngine } from './engine/LumenEngine';
+import { resolveBodyMode } from './engine/targetFocusResolver';
+import type { LumenMode, PickedBody, VaultStarDTO } from './engine/types';
+import { useCosmicTour } from './hooks/useCosmicTour';
+import { useLumenHudState } from './hooks/useLumenHudState';
+import { useLumenShortcuts } from './hooks/useLumenShortcuts';
+import { useSpaceAmbience } from './hooks/useSpaceAmbience';
+import { useVaultState } from './hooks/useVaultState';
+import { parseInitialDeepLink, syncUrlToSelection } from './utils/deepLinks';
+import { pickDriftTarget } from './utils/targetLabels';
+
+export default function App() {
+  const initialLink = useMemo(() => parseInitialDeepLink(), []);
+  const engineRef = useRef<LumenEngine | null>(null);
+  const appliedInitialTarget = useRef(false);
+
+  const [activeMode, setActiveMode] = useState<LumenMode>(initialLink.mode);
+  const [docsOpen, setDocsOpen] = useState(false);
+  const [selected, setSelected] = useState<PickedBody | null>(initialLink.target);
+
+  const hud = useLumenHudState();
+  const vault = useVaultState(initialLink.requestedStarId);
+  useSpaceAmbience(hud.audioEnabled, activeMode);
+
+  useEffect(() => {
+    if (appliedInitialTarget.current || !initialLink.target) return;
+    engineRef.current?.selectBody(initialLink.target, true);
+    appliedInitialTarget.current = true;
+  }, [initialLink.target]);
+
+  const focusTarget = useCallback((target: PickedBody | null) => {
+    setSelected(target);
+    syncUrlToSelection(target);
+    if (!target) {
+      engineRef.current?.selectBody(null, false);
+      return;
+    }
+    if (hud.audioEnabled) playOpticalTransition();
+    setDocsOpen(false);
+    setActiveMode(resolveBodyMode(target));
+    engineRef.current?.selectBody(target, true);
+  }, [hud.audioEnabled]);
+
+  const tour = useCosmicTour({
+    mode: activeMode,
+    vaultStars: vault.stars,
+    blocked: docsOpen || hud.activeModal !== null,
+    onFocusTarget: focusTarget,
+  });
+
+  const handleSelectTarget = useCallback((target: PickedBody | null) => {
+    tour.stopTour();
+    focusTarget(target);
+  }, [tour, focusTarget]);
+
+  const handleDriftRandom = useCallback(() => {
+    handleSelectTarget(pickDriftTarget(activeMode, selected, vault.stars));
+  }, [activeMode, selected, vault.stars, handleSelectTarget]);
+
+  const handleApplyLiveEphemeris = useCallback(() => {
+    const now = new Date();
+    engineRef.current?.applyLiveEphemeris(computePlanetHeliocentricAngles(now));
+    hud.markEphemerisDate(formatUtcEphemerisDate(now));
+  }, [hud]);
+
+  const handleChangeView = useCallback((nextView: TopNavView) => {
+    tour.stopTour();
+    if (nextView === 'docs') { setDocsOpen(true); return; }
+    setDocsOpen(false);
+    setActiveMode(nextView);
+    setSelected(null);
+    syncUrlToSelection(null);
+  }, [tour]);
+
+  const handleResonate = useCallback(async (star: VaultStarDTO) => {
+    engineRef.current?.triggerVaultPulse(star.id);
+    if (hud.audioEnabled) playResonanceChime(star.spectralClass);
+    await vault.resonateStar(star.id);
+  }, [hud.audioEnabled, vault]);
+
+  const handleIgniteSubmit = useCallback(async (payload: { title: string; message: string; spectralClass: SpectralKey }) => {
+    const created = await vault.igniteStar(payload);
+    if (created) {
+      tour.stopTour();
+      if (hud.audioEnabled) playResonanceChime(created.spectralClass);
+      const picked: PickedBody = { kind: 'vault-star', id: created.id };
+      setDocsOpen(false);
+      setActiveMode('vault');
+      setSelected(picked);
+      syncUrlToSelection(picked);
+      engineRef.current?.selectBody(picked, true, true);
+    }
+    return created;
+  }, [hud.audioEnabled, tour, vault]);
+
+  const handleReport = useCallback(async (star: VaultStarDTO) => {
+    if (await vault.reportStar(star.id)) handleSelectTarget(null);
+  }, [vault, handleSelectTarget]);
+
+  const handleDelete = useCallback(async (star: VaultStarDTO) => {
+    if (await vault.removeOwnStar(star.id)) handleSelectTarget(null);
+  }, [vault, handleSelectTarget]);
+
+  const handleResetCamera = useCallback(() => {
+    tour.stopTour();
+    setSelected(null);
+    syncUrlToSelection(null);
+    engineRef.current?.resetCamera();
+  }, [tour]);
+
+  useLumenShortcuts({
+    enabled: hud.activeModal === null && !docsOpen,
+    onOpenSearch: () => hud.setActiveModal('search'),
+    onToggleZen: hud.toggleZen,
+    onResetCamera: handleResetCamera,
+    onEscape: () => {
+      if (tour.tourActive) tour.stopTour();
+      else if (selected) handleSelectTarget(null);
+      else if (hud.zenMode) hud.setZenMode(false);
+    },
+  });
+
+  return (
+    <div className="relative h-screen w-screen overflow-hidden bg-[var(--mr-bg-canvas)] text-[var(--mr-text-primary)]">
+      {(!hud.zenMode || docsOpen) && (
+        <TopNavBar
+          activeView={docsOpen ? 'docs' : activeMode}
+          canCreateToday={vault.quota.canCreateToday}
+          onChangeView={handleChangeView}
+          onIgniteClick={() => { vault.clearSubmitError(); hud.setActiveModal('ignite'); }}
+        />
+      )}
+
+      <main className="relative h-full w-full overflow-hidden">
+        <div className={docsOpen ? 'pointer-events-none invisible absolute inset-0' : 'absolute inset-0'}>
+          <LumenCanvasStage
+            mode={activeMode} vaultStars={vault.stars}
+            constellationsVisible={hud.constellationsVisible}
+            celestialGridVisible={hud.celestialGridVisible}
+            observatoryFilter={hud.observatoryFilter}
+            orbitsVisible={hud.orbitsVisible} orbitalMotion={hud.orbitalMotion}
+            timeScale={hud.timeScale} labelsVisible={hud.labelsVisible}
+            zenMode={hud.zenMode} paused={docsOpen} hintDismissed={hud.hintDismissed}
+            engineRef={engineRef} onUserInteract={tour.stopTour}
+            onSelect={(picked) => { tour.stopTour(); setSelected(picked); syncUrlToSelection(picked); if (picked && hud.audioEnabled) playOpticalTransition(); }}
+            onDismissHint={hud.dismissHint}
+            onResonateFallback={(id) => {
+              const found = vault.stars.find((s) => s.id === id);
+              if (found) void handleResonate(found);
+            }}
+          />
+        </div>
+
+        {!docsOpen && !hud.zenMode && activeMode === 'vault' && vault.loadError && (
+          <VaultErrorBanner message={vault.loadError} retrying={vault.loading} onRetry={vault.retryLoad} />
+        )}
+
+        {docsOpen ? (
+          <div className="relative z-10 h-full w-full">
+            <DocsShell vaultStarCount={vault.stars.length} onEnterMode={handleChangeView} onFocusBody={handleSelectTarget} />
+          </div>
+        ) : (
+          <BottomControlDock
+            mode={activeMode} selected={selected} vaultStars={vault.stars}
+            constellationsVisible={hud.constellationsVisible}
+            celestialGridVisible={hud.celestialGridVisible}
+            observatoryFilter={hud.observatoryFilter}
+            orbitsVisible={hud.orbitsVisible} orbitalMotion={hud.orbitalMotion}
+            timeScale={hud.timeScale} ephemerisDate={hud.ephemerisDate}
+            labelsVisible={hud.labelsVisible} audioEnabled={hud.audioEnabled}
+            tourActive={tour.tourActive} zenMode={hud.zenMode}
+            busyAction={vault.busyAction} feedbackMessage={vault.feedback}
+            onSelectTarget={handleSelectTarget}
+            onToggleConstellations={hud.toggleConstellations}
+            onToggleCelestialGrid={hud.toggleCelestialGrid}
+            onCycleObservatoryFilter={hud.cycleObservatoryFilter}
+            onToggleOrbits={hud.toggleOrbits} onToggleMotion={hud.toggleMotion}
+            onCycleTimeScale={hud.cycleTimeScale}
+            onApplyLiveEphemeris={handleApplyLiveEphemeris}
+            onDriftRandom={handleDriftRandom} onToggleTour={tour.toggleTour}
+            onToggleLabels={hud.toggleLabels} onToggleAudio={hud.toggleAudio}
+            onToggleZen={hud.toggleZen} onOpenSearch={() => hud.setActiveModal('search')}
+            onResetCamera={handleResetCamera} onResonate={handleResonate}
+            onShareSelected={() => hud.setActiveModal('share')}
+            onReport={handleReport} onDelete={handleDelete}
+          />
+        )}
+      </main>
+
+      <IgniteStarModal
+        open={hud.activeModal === 'ignite'} quota={vault.quota}
+        submitting={vault.busyAction} error={vault.submitError}
+        onClose={hud.closeModal} onSubmit={handleIgniteSubmit}
+        onFocusTodayStar={(id) => handleSelectTarget({ kind: 'vault-star', id })}
+      />
+      <CoordinateSearchModal
+        open={hud.activeModal === 'search'} vaultStars={vault.stars}
+        onClose={hud.closeModal} onSelect={handleSelectTarget}
+      />
+      <ShareCardModal
+        open={hud.activeModal === 'share'} selected={selected}
+        vaultStars={vault.stars} onClose={hud.closeModal}
+      />
+    </div>
+  );
+}

@@ -1,0 +1,57 @@
+/* Authentic Monority UI OLED Token Foundation (ui.monority.dev) */
+:root,
+[data-theme="oled"] {
+  color-scheme: dark;
+
+  --mr-ref-neutral-hue: 255;
+  --mr-ref-neutral-chroma: 0.014;
+
+  /* OLED Surfaces */
+  --mr-bg-canvas: oklch(0.055 0.008 255);
+  --mr-bg-field: oklch(0.09 var(--mr-ref-neutral-chroma) var(--mr-ref-neutral-hue));
+  --mr-bg-sunken: oklch(0.115 var(--mr-ref-neutral-chroma) var(--mr-ref-neutral-hue));
+  --mr-bg-surface: oklch(0.145 var(--mr-ref-neutral-chroma) var(--mr-ref-neutral-hue));
+  --mr-bg-raised: oklch(0.185 var(--mr-ref-neutral-chroma) var(--mr-ref-neutral-hue));
+
+  /* Typography hierarchy */
+  --mr-text-primary: oklch(0.955 0.006 255);
+  --mr-text-secondary: oklch(0.66 0.015 255);
+  --mr-text-tertiary: oklch(0.52 0.014 255);
+  --mr-text-disabled: oklch(0.42 0.01 255);
+
+  /* Architectural hairlines & sheen */
+  --mr-border-subtle: oklch(0.235 var(--mr-ref-neutral-chroma) var(--mr-ref-neutral-hue));
+  --mr-border-default: oklch(0.305 var(--mr-ref-neutral-chroma) var(--mr-ref-neutral-hue));
+  --mr-border-control: oklch(0.34 var(--mr-ref-neutral-chroma) var(--mr-ref-neutral-hue));
+  --mr-surface-edge-highlight: inset 0 1px 0 0 oklch(1 0 0 / 0.08);
+  --mr-solid-sheen: linear-gradient(180deg, oklch(1 0 0 / 0.14) 0%, oklch(1 0 0 / 0) 100%);
+  --mr-shadow-sm: 0 1px 2px oklch(0 0 0 / 0.55), var(--mr-surface-edge-highlight);
+  --mr-shadow-overlay: 0 18px 48px oklch(0 0 0 / 0.8), inset 0 1px 0 0 oklch(1 0 0 / 0.1);
+
+  /* Accents & Semantic Danger */
+  --mr-accent-solid: #e2b979;
+  --mr-accent-on-solid: #050608;
+  --mr-danger-subtle: oklch(0.22 0.06 24);
+  --mr-danger-text: oklch(0.76 0.15 24);
+
+  /* Spectral class tokens */
+  --mr-spectral-o: #9bb8ff;
+  --mr-spectral-a: #dde7ff;
+  --mr-spectral-g: #ffe6b8;
+  --mr-spectral-k: #ffbe7b;
+  --mr-spectral-m: #ff8663;
+
+  /* Control geometry & motion */
+  --mr-radius-xs: 2px;
+  --mr-radius-sm: 4px;
+  --mr-radius-md: 6px;
+  --mr-size-control-xs: 28px;
+  --mr-size-control-sm: 32px;
+  --mr-size-control-md: 36px;
+  --mr-focus-ring: var(--mr-accent-solid);
+  --mr-focus-ring-width: 1.5px;
+  --mr-focus-ring-offset: 2px;
+  --mr-duration-instant: 90ms;
+  --mr-duration-state: 160ms;
+  --mr-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}

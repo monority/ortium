@@ -1,0 +1,6 @@
+{
+  "name": "LUMEN — Rework Blueprint",
+  "description": "Interactive engineering specification, clickable high-fidelity mockup, Monority art direction system, and Architecture Decision Records for the LUMEN 3D Observatory rework.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
