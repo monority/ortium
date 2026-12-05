@@ -7,7 +7,7 @@ export type TimeScale = 0.5 | 1 | 4;
 const SCALE_SEQUENCE: readonly TimeScale[] = [0.5, 1, 4];
 const FILTER_SEQUENCE: readonly ObservatoryFilter[] = ['optical', 'infrared', 'h-alpha'];
 
-export function useLumenHudState() {
+export function useOrtiumHudState() {
   const [constellationsVisible, setConstellationsVisible] = useState(true);
   const [celestialGridVisible, setCelestialGridVisible] = useState(false);
   const [observatoryFilter, setObservatoryFilter] = useState<ObservatoryFilter>('optical');

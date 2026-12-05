@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createGalacticNebulaDome } from '../shaders/nebulaShader';
-import type { LumenMode, ObservatoryFilter } from '../types';
+import type { OrtiumMode, ObservatoryFilter } from '../types';
 import { createBackgroundStarfield } from './backgroundFieldBuilder';
 import { createSpaceDustLayer } from './spaceDustBuilder';
 
@@ -11,7 +11,7 @@ interface AtmosphereProfile {
   starIntensity: number;
 }
 
-const MODE_ATMOSPHERE: Record<LumenMode, AtmosphereProfile> = {
+const MODE_ATMOSPHERE: Record<OrtiumMode, AtmosphereProfile> = {
   observatory: { galactic: 1.0, zodiacal: 0.0, vault: 0.0, starIntensity: 1.0 },
   system: { galactic: 0.52, zodiacal: 0.18, vault: 0.0, starIntensity: 0.88 },
   vault: { galactic: 0.40, zodiacal: 0.0, vault: 0.22, starIntensity: 0.82 },
@@ -23,7 +23,7 @@ export interface CosmicBackdropLayer {
   update: (
     dt: number,
     elapsed: number,
-    mode: LumenMode,
+    mode: OrtiumMode,
     pixelRatio: number,
     cameraPos: THREE.Vector3,
   ) => void;

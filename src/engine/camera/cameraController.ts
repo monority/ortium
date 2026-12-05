@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { directionToRaDec } from '../../data/j2000Projection';
-import type { LumenMode } from '../types';
+import type { OrtiumMode } from '../types';
 
 const _forward = new THREE.Vector3();
 const _right = new THREE.Vector3();
@@ -13,7 +13,7 @@ const WARP_FOV = 52;
 const NAV_KEYS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE']);
 
 const MODE_PRESETS: Record<
-  LumenMode,
+  OrtiumMode,
   { pos: [number, number, number]; target: [number, number, number]; min: number; max: number }
 > = {
   // Centered inside J2000 celestial sphere facing winter Milky Way, Orion, Sirius, Taurus, M1 & Pleiades
@@ -24,12 +24,12 @@ const MODE_PRESETS: Record<
 
 export interface CameraController {
   camera: THREE.PerspectiveCamera;
-  setModeView: (mode: LumenMode, immediate?: boolean) => void;
+  setModeView: (mode: OrtiumMode, immediate?: boolean) => void;
   flyTo: (target: THREE.Vector3, offsetDistance: number) => void;
   followPosition: (target: THREE.Vector3, deltaMove: THREE.Vector3) => void;
-  resetView: (mode: LumenMode) => void;
+  resetView: (mode: OrtiumMode) => void;
   getDistanceToTarget: () => number;
-  formatTelemetry: (mode: LumenMode) => string;
+  formatTelemetry: (mode: OrtiumMode) => string;
   resize: (width: number, height: number) => void;
   update: (dt: number) => void;
   dispose: () => void;
@@ -92,7 +92,7 @@ export function createCameraController(
   window.addEventListener('keyup', onKeyUp);
   window.addEventListener('blur', onBlur);
 
-  const setModeView = (mode: LumenMode, immediate = false) => {
+  const setModeView = (mode: OrtiumMode, immediate = false) => {
     const preset = MODE_PRESETS[mode];
     controls.minDistance = preset.min;
     controls.maxDistance = preset.max;

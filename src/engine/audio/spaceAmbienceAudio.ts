@@ -1,4 +1,4 @@
-import type { LumenMode } from '../types';
+import type { OrtiumMode } from '../types';
 
 interface AmbienceGraph {
   ctx: AudioContext;
@@ -11,7 +11,7 @@ interface AmbienceGraph {
   filter: BiquadFilterNode;
 }
 
-const MODE_HARMONICS: Record<LumenMode, [number, number, number, number]> = {
+const MODE_HARMONICS: Record<OrtiumMode, [number, number, number, number]> = {
   observatory: [73.42, 110.0, 146.83, 420], // D2 · A2 · D3 (ethereal deep sky)
   system: [65.41, 98.0, 146.83, 360],       // C2 · G2 · D3 (warm heliocentric)
   vault: [82.41, 123.47, 185.0, 520],       // E2 · B2 · F#3 (luminous archive)
@@ -19,7 +19,7 @@ const MODE_HARMONICS: Record<LumenMode, [number, number, number, number]> = {
 
 let graph: AmbienceGraph | null = null;
 let isEnabled = false;
-let currentMode: LumenMode = 'observatory';
+let currentMode: OrtiumMode = 'observatory';
 
 function buildSoftNoiseBuffer(ctx: AudioContext): AudioBuffer {
   const sampleRate = ctx.sampleRate;
@@ -35,7 +35,7 @@ function buildSoftNoiseBuffer(ctx: AudioContext): AudioBuffer {
   return buffer;
 }
 
-function ensureGraph(mode: LumenMode): AmbienceGraph | null {
+function ensureGraph(mode: OrtiumMode): AmbienceGraph | null {
   if (graph) return graph;
   const AudioCtx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AudioCtx) return null;
@@ -104,7 +104,7 @@ function ensureGraph(mode: LumenMode): AmbienceGraph | null {
   }
 }
 
-export function setSpaceAmbienceEnabled(enabled: boolean, mode: LumenMode) {
+export function setSpaceAmbienceEnabled(enabled: boolean, mode: OrtiumMode) {
   isEnabled = enabled;
   currentMode = mode;
   if (!enabled) {
@@ -126,7 +126,7 @@ export function setSpaceAmbienceEnabled(enabled: boolean, mode: LumenMode) {
   setSpaceAmbienceMode(mode);
 }
 
-export function setSpaceAmbienceMode(mode: LumenMode) {
+export function setSpaceAmbienceMode(mode: OrtiumMode) {
   currentMode = mode;
   if (!graph || !isEnabled) return;
   const [f1, f2, f3, cutoff] = MODE_HARMONICS[mode];

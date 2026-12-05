@@ -1,9 +1,9 @@
 import { OBSERVATORY_STARS, SOLAR_MOONS, SOLAR_PLANETS } from '../data/celestialCatalog';
 import { DEEP_SKY_OBJECTS } from '../data/deepSkyCatalog';
-import type { LumenMode, PickedBody } from '../engine/types';
+import type { OrtiumMode, PickedBody } from '../engine/types';
 
 export interface ParsedDeepLink {
-  mode: LumenMode;
+  mode: OrtiumMode;
   target: PickedBody | null;
   requestedStarId?: string;
 }

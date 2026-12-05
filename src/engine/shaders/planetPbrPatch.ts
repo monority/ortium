@@ -2,34 +2,34 @@ import * as THREE from 'three';
 import type { PlanetSpec } from '../../data/celestialCatalog';
 
 export interface PlanetPbrUniforms {
-  uLumenTime: { value: number };
-  uLumenSunPos: { value: THREE.Vector3 };
-  uLumenPlanetCenter: { value: THREE.Vector3 };
-  uLumenRingNormal: { value: THREE.Vector3 };
-  uLumenRingInner: { value: number };
-  uLumenRingOuter: { value: number };
-  uLumenHasRings: { value: number };
-  uLumenCassini: { value: number };
-  uLumenIsEarth: { value: number };
-  uLumenIsGas: { value: number };
-  uLumenDetailStrength: { value: number };
+  uOrtiumTime: { value: number };
+  uOrtiumSunPos: { value: THREE.Vector3 };
+  uOrtiumPlanetCenter: { value: THREE.Vector3 };
+  uOrtiumRingNormal: { value: THREE.Vector3 };
+  uOrtiumRingInner: { value: number };
+  uOrtiumRingOuter: { value: number };
+  uOrtiumHasRings: { value: number };
+  uOrtiumCassini: { value: number };
+  uOrtiumIsEarth: { value: number };
+  uOrtiumIsGas: { value: number };
+  uOrtiumDetailStrength: { value: number };
 }
 
 const GLSL_NOISE_HELPERS = /* glsl */ `
-  uniform float uLumenTime;
-  uniform vec3 uLumenSunPos;
-  uniform vec3 uLumenPlanetCenter;
-  uniform vec3 uLumenRingNormal;
-  uniform float uLumenRingInner;
-  uniform float uLumenRingOuter;
-  uniform float uLumenHasRings;
-  uniform float uLumenCassini;
-  uniform float uLumenIsEarth;
-  uniform float uLumenIsGas;
-  uniform float uLumenDetailStrength;
+  uniform float uOrtiumTime;
+  uniform vec3 uOrtiumSunPos;
+  uniform vec3 uOrtiumPlanetCenter;
+  uniform vec3 uOrtiumRingNormal;
+  uniform float uOrtiumRingInner;
+  uniform float uOrtiumRingOuter;
+  uniform float uOrtiumHasRings;
+  uniform float uOrtiumCassini;
+  uniform float uOrtiumIsEarth;
+  uniform float uOrtiumIsGas;
+  uniform float uOrtiumDetailStrength;
 
-  varying vec3 vLumenWorldPos;
-  varying vec3 vLumenLocalDir;
+  varying vec3 vOrtiumWorldPos;
+  varying vec3 vOrtiumLocalDir;
 
   float lmHash31(vec3 p) {
     p = fract(p * 0.1031);
@@ -49,18 +49,18 @@ const GLSL_NOISE_HELPERS = /* glsl */ `
   }
 
   float lmRingShadow(vec3 worldPos) {
-    vec3 toSun = normalize(uLumenSunPos - worldPos);
-    vec3 n = normalize(uLumenRingNormal);
+    vec3 toSun = normalize(uOrtiumSunPos - worldPos);
+    vec3 n = normalize(uOrtiumRingNormal);
     float denom = dot(toSun, n);
     if (abs(denom) < 0.0005) return 1.0;
 
-    vec3 rel = worldPos - uLumenPlanetCenter;
+    vec3 rel = worldPos - uOrtiumPlanetCenter;
     float t = -dot(rel, n) / denom;
     if (t <= 0.0) return 1.0;
 
     float r = length(rel + toSun * t);
-    float span = max(0.001, uLumenRingOuter - uLumenRingInner);
-    float rt = (r - uLumenRingInner) / span;
+    float span = max(0.001, uOrtiumRingOuter - uOrtiumRingInner);
+    float rt = (r - uOrtiumRingInner) / span;
     if (rt <= -0.02 || rt >= 1.02) return 1.0;
 
     float edge = smoothstep(-0.015, 0.04, rt) * smoothstep(1.015, 0.95, rt);
@@ -69,8 +69,8 @@ const GLSL_NOISE_HELPERS = /* glsl */ `
     float aRing = smoothstep(0.63, 0.68, rt) * (1.0 - smoothstep(0.92, 0.98, rt)) * 0.68;
     float ringlets = 0.86 + 0.14 * sin(rt * 110.0);
 
-    float cassini = 1.0 - uLumenCassini * smoothstep(0.042, 0.012, abs(rt - 0.615));
-    float encke = 1.0 - (uLumenCassini * 0.72) * smoothstep(0.014, 0.004, abs(rt - 0.855));
+    float cassini = 1.0 - uOrtiumCassini * smoothstep(0.042, 0.012, abs(rt - 0.615));
+    float encke = 1.0 - (uOrtiumCassini * 0.72) * smoothstep(0.014, 0.004, abs(rt - 0.855));
 
     float opticalDepth = clamp((cRing + bRing + aRing) * ringlets * edge * cassini * encke, 0.0, 0.9);
     return 1.0 - opticalDepth * 0.84;
@@ -95,21 +95,21 @@ export function applyPlanetPbrPatch(
           : 0.06;
 
   const uniforms: PlanetPbrUniforms = {
-    uLumenTime: { value: 0 },
-    uLumenSunPos: { value: new THREE.Vector3(0, 0, 0) },
-    uLumenPlanetCenter: { value: new THREE.Vector3() },
-    uLumenRingNormal: { value: new THREE.Vector3(0, 1, 0) },
-    uLumenRingInner: { value: hasRings ? spec.radius * (spec.ringInnerRatio ?? 1.32) : 0 },
-    uLumenRingOuter: { value: hasRings ? spec.radius * (spec.ringOuterRatio ?? 2.48) : 0 },
-    uLumenHasRings: { value: hasRings ? 1 : 0 },
-    uLumenCassini: { value: spec.id === 'saturn' ? 0.95 : 0.35 },
-    uLumenIsEarth: { value: spec.id === 'earth' ? 1 : 0 },
-    uLumenIsGas: { value: isGas ? 1 : 0 },
-    uLumenDetailStrength: { value: detailStrength },
+    uOrtiumTime: { value: 0 },
+    uOrtiumSunPos: { value: new THREE.Vector3(0, 0, 0) },
+    uOrtiumPlanetCenter: { value: new THREE.Vector3() },
+    uOrtiumRingNormal: { value: new THREE.Vector3(0, 1, 0) },
+    uOrtiumRingInner: { value: hasRings ? spec.radius * (spec.ringInnerRatio ?? 1.32) : 0 },
+    uOrtiumRingOuter: { value: hasRings ? spec.radius * (spec.ringOuterRatio ?? 2.48) : 0 },
+    uOrtiumHasRings: { value: hasRings ? 1 : 0 },
+    uOrtiumCassini: { value: spec.id === 'saturn' ? 0.95 : 0.35 },
+    uOrtiumIsEarth: { value: spec.id === 'earth' ? 1 : 0 },
+    uOrtiumIsGas: { value: isGas ? 1 : 0 },
+    uOrtiumDetailStrength: { value: detailStrength },
   };
 
   material.customProgramCacheKey = () =>
-    `lumen_pbr_${hasRings ? 'ring' : 'std'}_${spec.id === 'earth' ? 'earth' : isGas ? 'gas' : 'rock'}`;
+    `ortium_pbr_${hasRings ? 'ring' : 'std'}_${spec.id === 'earth' ? 'earth' : isGas ? 'gas' : 'rock'}`;
 
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -118,14 +118,14 @@ export function applyPlanetPbrPatch(
       .replace(
         '#include <common>',
         `#include <common>
-        varying vec3 vLumenWorldPos;
-        varying vec3 vLumenLocalDir;`,
+        varying vec3 vOrtiumWorldPos;
+        varying vec3 vOrtiumLocalDir;`,
       )
       .replace(
         '#include <worldpos_vertex>',
         `#include <worldpos_vertex>
-        vLumenWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
-        vLumenLocalDir = normalize(position);`,
+        vOrtiumWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        vOrtiumLocalDir = normalize(position);`,
       );
 
     shader.fragmentShader = shader.fragmentShader
@@ -133,22 +133,22 @@ export function applyPlanetPbrPatch(
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
-        vec3 lmDir = normalize(vLumenLocalDir);
-        if (uLumenIsGas > 0.5) {
+        vec3 lmDir = normalize(vOrtiumLocalDir);
+        if (uOrtiumIsGas > 0.5) {
           // Subtle zonal jet shear micro-detail for gas & ice giants
-          vec3 zp = vec3(lmDir.x * 16.0 + uLumenTime * 0.04, lmDir.y * 54.0, lmDir.z * 16.0);
+          vec3 zp = vec3(lmDir.x * 16.0 + uOrtiumTime * 0.04, lmDir.y * 54.0, lmDir.z * 16.0);
           float streak = lmNoise3(zp) * 0.65 + lmNoise3(zp * 2.4) * 0.35 - 0.5;
-          diffuseColor.rgb *= 1.0 + streak * uLumenDetailStrength * 1.45;
+          diffuseColor.rgb *= 1.0 + streak * uOrtiumDetailStrength * 1.45;
         } else {
           // Crisp high-frequency tri-planar rock/terrain grain visible on close inspection
           float g1 = lmNoise3(lmDir * 36.0);
           float g2 = lmNoise3(lmDir * 94.0);
-          float micro = (g1 * 0.62 + g2 * 0.38 - 0.5) * uLumenDetailStrength;
+          float micro = (g1 * 0.62 + g2 * 0.38 - 0.5) * uOrtiumDetailStrength;
           diffuseColor.rgb *= 1.0 + micro;
         }
-        if (uLumenIsEarth > 0.5) {
+        if (uOrtiumIsEarth > 0.5) {
           // Soft cloud shadow projected onto Earth's sunlit surface
-          vec3 cp = vec3(lmDir.x * 2.6, lmDir.y * 4.4, lmDir.z * 2.6) + vec3(uLumenTime * 0.014, 0.0, -uLumenTime * 0.009);
+          vec3 cp = vec3(lmDir.x * 2.6, lmDir.y * 4.4, lmDir.z * 2.6) + vec3(uOrtiumTime * 0.014, 0.0, -uOrtiumTime * 0.009);
           float cSwirl = lmNoise3(cp * 0.85);
           float cDeck = lmNoise3(cp + vec3(cSwirl * 1.1, cSwirl * 0.35, -cSwirl * 0.9));
           float cShadow = smoothstep(0.52, 0.80, cDeck) * 0.22;
@@ -158,8 +158,8 @@ export function applyPlanetPbrPatch(
       .replace(
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>
-        if (uLumenHasRings > 0.5) {
-          float rShad = lmRingShadow(vLumenWorldPos);
+        if (uOrtiumHasRings > 0.5) {
+          float rShad = lmRingShadow(vOrtiumWorldPos);
           reflectedLight.directDiffuse *= rShad;
           reflectedLight.directSpecular *= rShad;
         }`,

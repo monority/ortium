@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { DEEP_SKY_OBJECTS, type DeepSkyObject } from '../../data/deepSkyCatalog';
 import { createBlackHoleMaterial } from '../shaders/blackHoleShader';
-import { createSlimPulsarBeamMaterial } from '../shaders/deepSkyPlateShader';
+import { createSlimPulsarBeamMaterial } from '../shaders/messierPhenomenaShader';
 import type { ObservatoryFilter, PickedBody } from '../types';
 import { buildAndromeda3D, type Andromeda3DRuntime } from './andromeda3dBuilder';
 import {

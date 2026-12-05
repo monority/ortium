@@ -1,7 +1,7 @@
 import crypto from 'crypto';
 import type express from 'express';
 
-const COOKIE_NAME = 'lumen_obs';
+const COOKIE_NAME = 'ortium_obs';
 const COOKIE_MAX_AGE_SEC = 31_536_000;
 const OBS_ID_REGEX = /^[a-f0-9]{32}$/;
 
@@ -9,7 +9,7 @@ let cachedSecret: Buffer | null = null;
 
 function getSigningSecret(): Buffer {
   if (cachedSecret) return cachedSecret;
-  const fromEnv = (process.env.LUMEN_COOKIE_SECRET || '').trim();
+  const fromEnv = (process.env.ORTIUM_COOKIE_SECRET || '').trim();
   cachedSecret = fromEnv.length >= 16
     ? crypto.createHash('sha256').update(fromEnv).digest()
     : crypto.randomBytes(32);
@@ -83,8 +83,8 @@ export function requireCsrfCheck(
   res: express.Response,
   next: express.NextFunction,
 ): void {
-  if (req.header('x-requested-with') !== 'LUMEN') {
-    res.status(403).json({ error: 'Missing required LUMEN request header.' });
+  if (req.header('x-requested-with') !== 'ORTIUM') {
+    res.status(403).json({ error: 'Missing required ORTIUM request header.' });
     return;
   }
 

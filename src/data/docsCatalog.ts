@@ -1,4 +1,4 @@
-import type { LumenMode, PickedBody } from '../engine/types';
+import type { OrtiumMode, PickedBody } from '../engine/types';
 import type { TokenSwatchKey } from '../ui/TokenSwatch';
 
 export type DocsSectionId = 'overview' | 'engine' | 'design-system' | 'reference';
@@ -85,7 +85,7 @@ export const DOCS_NAV_GROUPS: DocsNavGroup[] = [
 export const DOCS_SECTION_ORDER: DocsSectionId[] = ['overview', 'engine', 'design-system', 'reference'];
 
 export interface RealmDocItem {
-  mode: LumenMode;
+  mode: OrtiumMode;
   index: string;
   title: string;
   summary: string;
@@ -98,8 +98,8 @@ export const REALM_DOCS: RealmDocItem[] = [
     mode: 'observatory',
     index: '01',
     title: 'Observatory',
-    summary: 'True J2000 sky with GPU raymarched volumetric nebulae, Sgr A* gravitational lensing, 3D M31 Andromeda & spectral filters.',
-    detail: '39 J2000 stars, 8 constellations, Optical/JWST IR/H-α modes, Barnard’s Loop, 3D galactic parallax & optical auto-exposure.',
+    summary: '100% 3D J2000 sky with a 40,000-star Galactic River, 3D micro-particle nebulae & M31 Andromeda, Sgr A* lensing, and spectral filters.',
+    detail: '39 catalog stars, 8 constellations, Optical/JWST IR/H-α modes, zero 2D plates, 3D galactic parallax & optical auto-exposure.',
     cta: 'Open Observatory',
   },
   {
@@ -129,13 +129,13 @@ export interface ShaderPassDoc {
 export const SHADER_PIPELINE_DOCS: ShaderPassDoc[] = [
   {
     layer: 'Stellar Photosphere & Hybrid LOD',
-    technique: '3D Simplex FBM + Limb Darkening',
-    purpose: 'Animated convective granulation for supergiants, binaries, and close-up Vault stars seamlessly replacing distant Airy sprites.',
+    technique: '3D Simplex FBM + Distance-Gated Limb Darkening',
+    purpose: 'Animated convective granulation for close-up catalog stars, binaries, and Vault stars seamlessly replacing distant Airy sprites.',
   },
   {
-    layer: 'GPU Raymarched Nebulae & Black Hole Lensing',
-    technique: 'Beer-Lambert Absorption + Geodesic Raybending',
-    purpose: 'True 3D volumetric M42, M45, M1, M57 & M31 with dark dust occlusion, distance-adaptive LOD, and relativistic Sgr A* lensing.',
+    layer: '3D Micro-Particle Nebulae & Black Hole Lensing',
+    technique: 'Dual-Pass Emission + Dark Dust + Geodesic Raybending',
+    purpose: '100% 3D micro-particle M31, M42, M45, M1 & M57 clouds with real dark-dust occlusion and relativistic Sgr A* gravitational lensing.',
   },
   {
     layer: 'Planetary PBR, Comets & Solar Wind',
@@ -144,8 +144,8 @@ export const SHADER_PIPELINE_DOCS: ShaderPassDoc[] = [
   },
   {
     layer: 'Cinema Post-Processing, Filters & Ambience',
-    technique: 'Auto-Exposure + JWST IR / H-α + Web Audio',
-    purpose: 'ACES Filmic tone mapping with proximity auto-exposure, multi-wavelength Observatory filters, Cosmic Tour & spatial drone.',
+    technique: 'HalfFloat HDR Bloom + JWST IR / H-α + Web Audio',
+    purpose: 'ACES Filmic tone mapping with native HDR bloom, multi-wavelength Observatory filters, Cosmic Tour & spatial drone.',
   },
 ];
 
@@ -158,11 +158,11 @@ export interface SpecimenJump {
 
 export const ENGINE_SPECIMENS: SpecimenJump[] = [
   { label: 'Sagittarius A*', meta: '4.3M M☉ · Galactic Core', optics: 'Real-time gravitational lensing, Einstein ring & Doppler disk', target: { kind: 'deep-sky', id: 'sgr-a-star' } },
-  { label: 'M31 Andromeda', meta: 'Mag +3.4 · 2.54M ly', optics: '3D tilted volumetric spiral, dark dust lanes & 1,500 arm stars', target: { kind: 'deep-sky', id: 'm31-andromeda' } },
-  { label: 'M42 Orion Nebula', meta: 'Mag +4.0 · 1,344 ly', optics: '3D raymarched H-α cavity, dark dust pillar & Trapezium stars', target: { kind: 'deep-sky', id: 'm42-orion' } },
-  { label: 'M45 Pleiades', meta: 'Mag +1.6 · 444 ly', optics: 'Seven diamond B-type sisters & silky raymarched reflection dust', target: { kind: 'deep-sky', id: 'm45-pleiades' } },
-  { label: 'M1 Crab Nebula', meta: 'Mag +8.4 · 6,500 ly', optics: '3D cellular ejecta filament web, synchrotron core & 30 Hz pulsar', target: { kind: 'deep-sky', id: 'm1-crab' } },
-  { label: 'M57 Ring Nebula', meta: 'Mag +8.8 · 2,567 ly', optics: 'Hollow 3D bipolar ionized torus & 125,000 K white dwarf', target: { kind: 'deep-sky', id: 'm57-ring' } },
+  { label: 'M31 Andromeda', meta: 'Mag +3.4 · 2.54M ly', optics: '28,000-particle 3D spiral galaxy, 3,800 dark dust lanes & M32/M110', target: { kind: 'deep-sky', id: 'm31-andromeda' } },
+  { label: 'M42 Orion Nebula', meta: 'Mag +4.0 · 1,344 ly', optics: '14,000-particle 3D H-α cavity, Fish’s Mouth dark dust & Trapezium', target: { kind: 'deep-sky', id: 'm42-orion' } },
+  { label: 'M45 Pleiades', meta: 'Mag +1.6 · 444 ly', optics: 'Seven diamond B-type sisters & 7,500 combed sapphire filaments', target: { kind: 'deep-sky', id: 'm45-pleiades' } },
+  { label: 'M1 Crab Nebula', meta: 'Mag +8.4 · 6,500 ly', optics: '32-filament 3D ejecta cage, synchrotron core & 30 Hz pulsar jets', target: { kind: 'deep-sky', id: 'm1-crab' } },
+  { label: 'M57 Ring Nebula', meta: 'Mag +8.8 · 2,567 ly', optics: '10,000-particle stratified 3D hollow torus & white dwarf core', target: { kind: 'deep-sky', id: 'm57-ring' } },
   { label: 'Moon', meta: '27.32 d · 3,474 km · Earth', optics: 'Pickable orbit-tracked lunar sphere with Earth umbra eclipse', target: { kind: 'moon', id: 'moon' } },
   { label: '1P/Halley', meta: '75.3 yr · Periodic Comet', optics: 'Inclined ellipse with live anti-solar ion & golden dust tails', target: { kind: 'comet', id: 'halley' } },
   { label: 'Pluto', meta: '39.48 AU · Kuiper Binary', optics: 'Tombaugh Regio heart, Charon companion & Kuiper Belt', target: { kind: 'planet', id: 'pluto' } },

@@ -2,16 +2,16 @@ import type * as THREE from 'three';
 import type { SolarSystemLayer } from './scene/solarSystemBuilder';
 import type { ObservatoryLayer } from './scene/starfieldBuilder';
 import type { VaultLayer } from './scene/vaultBuilder';
-import type { LumenMode, PickedBody } from './types';
+import type { OrtiumMode, PickedBody } from './types';
 
 export interface FocusResolution {
-  targetMode: LumenMode;
+  targetMode: OrtiumMode;
   found: boolean;
   offsetDistance: number;
   followPlanet: boolean;
 }
 
-export function resolveBodyMode(body: PickedBody): LumenMode {
+export function resolveBodyMode(body: PickedBody): OrtiumMode {
   if (body.kind === 'sol' || body.kind === 'planet' || body.kind === 'moon' || body.kind === 'comet') {
     return 'system';
   }

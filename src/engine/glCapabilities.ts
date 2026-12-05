@@ -29,7 +29,7 @@ function detectSoftwareGl(): { supported: boolean; isSoftwareGl: boolean } {
   }
 }
 
-export function createLumenRenderer(container: HTMLElement): RendererBundle {
+export function createOrtiumRenderer(container: HTMLElement): RendererBundle {
   const { supported, isSoftwareGl } = detectSoftwareGl();
   if (!supported) {
     throw new Error('WebGL2 is unavailable on this device.');

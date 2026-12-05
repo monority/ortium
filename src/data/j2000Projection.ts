@@ -1,5 +1,5 @@
 /**
- * True J2000 equatorial spherical projection matching LUMEN's interior sky-dome frame:
+ * True J2000 equatorial spherical projection matching ORTIUM's interior sky-dome frame:
  *  - RA = 0h sits on -Z (Vernal Equinox), increasing eastward (counter-clockwise looking from +Y,
  *    so east is to the left when observing outward from the origin — authentic planetarium sky view).
  *  - Dec = +90 deg sits on +Y (North Celestial Pole, Polaris).

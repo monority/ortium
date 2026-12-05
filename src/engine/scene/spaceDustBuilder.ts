@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import type { LumenMode } from '../types';
+import type { OrtiumMode } from '../types';
 
 export interface SpaceDustRuntime {
   points: THREE.Points;
-  update: (elapsed: number, mode: LumenMode, pixelRatio: number, cameraPos: THREE.Vector3) => void;
+  update: (elapsed: number, mode: OrtiumMode, pixelRatio: number, cameraPos: THREE.Vector3) => void;
   dispose: () => void;
 }
 
-const MODE_DUST_TINT: Record<LumenMode, THREE.Color> = {
+const MODE_DUST_TINT: Record<OrtiumMode, THREE.Color> = {
   observatory: new THREE.Color('#B8CEF0'),
   system: new THREE.Color('#F2DFBE'),
   vault: new THREE.Color('#DEC8A8'),

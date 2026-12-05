@@ -1,6 +1,6 @@
 import type { MoonKey, PlanetKey, SpectralKey } from '../data/celestialCatalog';
 
-export type LumenMode = 'observatory' | 'system' | 'vault';
+export type OrtiumMode = 'observatory' | 'system' | 'vault';
 export type ObservatoryFilter = 'optical' | 'infrared' | 'h-alpha';
 
 export interface VaultStarDTO {

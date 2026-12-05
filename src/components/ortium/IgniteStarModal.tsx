@@ -104,9 +104,9 @@ export function IgniteStarModal({
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4">
-          <Field id="lumen-star-title" label="Star Title" optional counter={`${title.length}/48`}>
+          <Field id="ortium-star-title" label="Star Title" optional counter={`${title.length}/48`}>
             <Input
-              id="lumen-star-title"
+              id="ortium-star-title"
               maxLength={48}
               placeholder="e.g. Midnight Platform"
               value={title}
@@ -114,9 +114,9 @@ export function IgniteStarModal({
             />
           </Field>
 
-          <Field id="lumen-star-message" label="Secret Fragment" counter={`${message.length}/240`}>
+          <Field id="ortium-star-message" label="Secret Fragment" counter={`${message.length}/240`}>
             <Textarea
-              id="lumen-star-message"
+              id="ortium-star-message"
               rows={4}
               maxLength={240}
               required

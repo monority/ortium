@@ -8,7 +8,7 @@ interface ShortcutHandlers {
   onEscape: () => void;
 }
 
-export function useLumenShortcuts(handlers: ShortcutHandlers): void {
+export function useOrtiumShortcuts(handlers: ShortcutHandlers): void {
   const latestRef = useRef(handlers);
   latestRef.current = handlers;
 

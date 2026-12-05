@@ -1,16 +1,16 @@
 import * as THREE from 'three';
 import type { PlanetKey } from '../data/celestialCatalog';
 import { createCameraController, type CameraController } from './camera/cameraController';
-import { createLumenRenderer, createPacedLoop, type RendererBundle } from './glCapabilities';
+import { createOrtiumRenderer, createPacedLoop, type RendererBundle } from './glCapabilities';
 import { createLabelProjector, type LabelProjector } from './labels/labelProjector';
 import { createProxyPicker, type ProxyPicker } from './picking/proxyRaycaster';
 import { createCinemaPipeline, type CinemaPipeline } from './post/cinemaComposer';
 import { createSceneRig, type SceneRig } from './scene/sceneRig';
-import type { EngineCallbacks, LumenMode, ObservatoryFilter, PickedBody, VaultStarDTO } from './types';
+import type { EngineCallbacks, OrtiumMode, ObservatoryFilter, PickedBody, VaultStarDTO } from './types';
 
 const _targetPos = new THREE.Vector3();
 
-export class LumenEngine {
+export class OrtiumEngine {
   private readonly bundle: RendererBundle;
   private readonly rig: SceneRig;
   private readonly cam: CameraController;
@@ -20,7 +20,7 @@ export class LumenEngine {
   private readonly resizeObserver: ResizeObserver;
   private readonly loop: { start: () => void; stop: () => void };
 
-  private mode: LumenMode = 'observatory';
+  private mode: OrtiumMode = 'observatory';
   private selected: PickedBody | null = null;
   private pendingSelection: { body: PickedBody; fly: boolean; pulse: boolean } | null = null;
   private transitionProgress = 1;
@@ -37,7 +37,7 @@ export class LumenEngine {
     private readonly telemetryEl: HTMLElement | null,
     private readonly callbacks: EngineCallbacks,
   ) {
-    this.bundle = createLumenRenderer(container);
+    this.bundle = createOrtiumRenderer(container);
     const { renderer, isSoftwareGl, envMap } = this.bundle;
     container.appendChild(renderer.domElement);
 
@@ -87,7 +87,7 @@ export class LumenEngine {
     this.labels.markDirty();
   }
 
-  setMode(mode: LumenMode, skipCameraReset = false) {
+  setMode(mode: OrtiumMode, skipCameraReset = false) {
     if (this.mode === mode) return;
     this.mode = mode;
     this.selected = null;

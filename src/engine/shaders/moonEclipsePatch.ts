@@ -57,7 +57,7 @@ export function applyMoonEclipsePatch(
         `,
       );
   };
-  material.customProgramCacheKey = () => 'lumen-moon-eclipse-v1';
+  material.customProgramCacheKey = () => 'ortium-moon-eclipse-v1';
 
   return uniforms;
 }

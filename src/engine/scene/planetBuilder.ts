@@ -75,7 +75,7 @@ export function createPlanetRuntime(params: {
     envMapIntensity: isEarth ? 0.42 : 0.22,
   });
   const pbrUniforms = applyPlanetPbrPatch(surfaceMat, spec);
-  pbrUniforms.uLumenRingNormal.value.set(-Math.sin(tiltRad), Math.cos(tiltRad), 0).normalize();
+  pbrUniforms.uOrtiumRingNormal.value.set(-Math.sin(tiltRad), Math.cos(tiltRad), 0).normalize();
   disposableMats.push(surfaceMat);
 
   const polarY = getPolarScaleY(spec.id);
@@ -181,7 +181,7 @@ export function createPlanetRuntime(params: {
     orbitMat.uniforms.uPlanetAngle.value = angle;
     pivot.updateWorldMatrix(true, false);
     pivot.getWorldPosition(_worldPos);
-    pbrUniforms.uLumenPlanetCenter.value.copy(_worldPos);
+    pbrUniforms.uOrtiumPlanetCenter.value.copy(_worldPos);
     if (ringMat) ringMat.uniforms.uPlanetCenter.value.copy(_worldPos);
   };
   syncOrbitPosition();
@@ -202,7 +202,7 @@ export function createPlanetRuntime(params: {
       if (nightMesh) nightMesh.rotation.y += spin;
       if (cloudMesh) cloudMesh.rotation.y += spec.rotationSpeed * dt * 0.42;
       if (cloudMat) cloudMat.uniforms.uTime.value = elapsed;
-      pbrUniforms.uLumenTime.value = elapsed;
+      pbrUniforms.uOrtiumTime.value = elapsed;
     },
     dispose() {
       disposed = true;

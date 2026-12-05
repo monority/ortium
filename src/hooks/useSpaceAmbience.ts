@@ -4,9 +4,9 @@ import {
   setSpaceAmbienceEnabled,
   setSpaceAmbienceMode,
 } from '../engine/audio/spaceAmbienceAudio';
-import type { LumenMode } from '../engine/types';
+import type { OrtiumMode } from '../engine/types';
 
-export function useSpaceAmbience(enabled: boolean, mode: LumenMode) {
+export function useSpaceAmbience(enabled: boolean, mode: OrtiumMode) {
   useEffect(() => {
     setSpaceAmbienceEnabled(enabled, mode);
   }, [enabled, mode]);

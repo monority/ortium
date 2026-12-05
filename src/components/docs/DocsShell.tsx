@@ -5,7 +5,7 @@ import {
   DOCS_SECTION_ORDER,
   type DocsSectionId,
 } from '../../data/docsCatalog';
-import type { LumenMode, PickedBody } from '../../engine/types';
+import type { OrtiumMode, PickedBody } from '../../engine/types';
 import { Button } from '../../ui/Button';
 import { DocsNavLink } from '../../ui/DocsNavLink';
 import { SegmentedTabs, type TabOption } from '../../ui/SegmentedTabs';
@@ -16,7 +16,7 @@ import { ReferenceSection } from './ReferenceSection';
 
 interface DocsShellProps {
   vaultStarCount: number;
-  onEnterMode: (mode: LumenMode) => void;
+  onEnterMode: (mode: OrtiumMode) => void;
   onFocusBody: (target: PickedBody) => void;
 }
 

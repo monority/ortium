@@ -26,7 +26,7 @@ const ARCHITECTURE_LAYERS = [
     role: 'Authentic Monority UI primitives — Button, Surface, Dialog, SegmentedTabs, CodeBlock, Kbd, TokenSwatch.',
   },
   {
-    layer: 'src/components/lumen/*',
+    layer: 'src/components/ortium/*',
     role: 'Thin HUD layer consuming Monority primitives with zero raw buttons or inline color hex overrides.',
   },
   {

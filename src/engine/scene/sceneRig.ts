@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { MoonKey, PlanetKey } from '../../data/celestialCatalog';
 import { resolveBodyFocus, type FocusResolution } from '../targetFocusResolver';
-import type { LumenMode, ObservatoryFilter, PickedBody, VaultStarDTO } from '../types';
+import type { OrtiumMode, ObservatoryFilter, PickedBody, VaultStarDTO } from '../types';
 import { createCosmicBackdropLayer } from './cosmicBackdropBuilder';
 import { buildSolarSystemLayer, type SolarSystemLayer } from './solarSystemBuilder';
 import { buildObservatoryLayer, type ObservatoryLayer } from './starfieldBuilder';
@@ -18,9 +18,9 @@ export interface SceneRig {
   getSolarPosition: (id: 'sol' | PlanetKey, out: THREE.Vector3) => boolean;
   getMoonPosition: (id: MoonKey, out: THREE.Vector3) => boolean;
   getCometPosition: (out: THREE.Vector3) => boolean;
-  getActiveProxies: (mode: LumenMode) => THREE.Object3D[];
-  getActiveGroup: (mode: LumenMode) => THREE.Group;
-  applyModeVisibility: (mode: LumenMode) => void;
+  getActiveProxies: (mode: OrtiumMode) => THREE.Object3D[];
+  getActiveGroup: (mode: OrtiumMode) => THREE.Group;
+  applyModeVisibility: (mode: OrtiumMode) => void;
   setHoverTarget: (picked: PickedBody | null, selected: PickedBody | null) => void;
   syncHighlights: (selected: PickedBody | null) => void;
   setVaultStars: (stars: VaultStarDTO[]) => void;
@@ -36,7 +36,7 @@ export interface SceneRig {
   resetFollow: () => void;
   armFollow: (pos: THREE.Vector3) => void;
   updateLayers: (
-    mode: LumenMode,
+    mode: OrtiumMode,
     selected: PickedBody | null,
     dt: number,
     elapsed: number,

@@ -10,8 +10,8 @@ import {
   SlidersHorizontal,
   Square,
 } from 'lucide-react';
-import type { LumenMode, ObservatoryFilter, PickedBody, VaultStarDTO } from '../../engine/types';
-import type { TimeScale } from '../../hooks/useLumenHudState';
+import type { OrtiumMode, ObservatoryFilter, PickedBody, VaultStarDTO } from '../../engine/types';
+import type { TimeScale } from '../../hooks/useOrtiumHudState';
 import { Button } from '../../ui/Button';
 import { Kbd } from '../../ui/Kbd';
 import { Surface } from '../../ui/Surface';
@@ -23,7 +23,7 @@ import { InspectorStrip } from './InspectorStrip';
 type ActivePopover = 'picker' | 'controls' | null;
 
 interface BottomControlDockProps {
-  mode: LumenMode;
+  mode: OrtiumMode;
   selected: PickedBody | null;
   vaultStars: VaultStarDTO[];
   constellationsVisible: boolean;

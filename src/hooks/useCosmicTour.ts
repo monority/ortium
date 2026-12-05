@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { LumenMode, PickedBody, VaultStarDTO } from '../engine/types';
+import type { OrtiumMode, PickedBody, VaultStarDTO } from '../engine/types';
 
 const OBSERVATORY_TOUR: readonly PickedBody[] = [
   { kind: 'deep-sky', id: 'm42-orion' },
@@ -28,7 +28,7 @@ const SYSTEM_TOUR: readonly PickedBody[] = [
 const STEP_INTERVAL_MS = 9200;
 
 interface CosmicTourOptions {
-  mode: LumenMode;
+  mode: OrtiumMode;
   vaultStars: VaultStarDTO[];
   blocked: boolean;
   onFocusTarget: (target: PickedBody) => void;

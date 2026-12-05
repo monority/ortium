@@ -1,10 +1,10 @@
 import { Sparkles } from 'lucide-react';
-import type { LumenMode } from '../../engine/types';
+import type { OrtiumMode } from '../../engine/types';
 import { Button } from '../../ui/Button';
 import { SegmentedTabs, type TabOption } from '../../ui/SegmentedTabs';
 import { WordmarkButton } from '../../ui/WordmarkButton';
 
-export type TopNavView = LumenMode | 'docs';
+export type TopNavView = OrtiumMode | 'docs';
 
 const NAV_OPTIONS: TabOption<TopNavView>[] = [
   { id: 'observatory', label: 'Observatory' },
@@ -29,13 +29,13 @@ export function TopNavBar({
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-[var(--mr-border-subtle)] bg-[var(--mr-bg-canvas)]/95">
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <WordmarkButton onClick={() => onChangeView('observatory')}>LUMEN</WordmarkButton>
+        <WordmarkButton onClick={() => onChangeView('observatory')}>ORTIUM</WordmarkButton>
 
         <SegmentedTabs
           options={NAV_OPTIONS}
           value={activeView}
           onChange={onChangeView}
-          ariaLabel="LUMEN primary navigation"
+          ariaLabel="ORTIUM primary navigation"
           variant="underline"
           className="overflow-x-auto"
         />

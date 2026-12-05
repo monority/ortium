@@ -3,7 +3,7 @@ import type { VaultQuotaDTO, VaultStarDTO } from '../engine/types';
 
 function buildHeaders(hasJson = false): HeadersInit {
   const headers: Record<string, string> = {
-    'X-Requested-With': 'LUMEN',
+    'X-Requested-With': 'ORTIUM',
   };
   if (hasJson) headers['Content-Type'] = 'application/json';
   return headers;

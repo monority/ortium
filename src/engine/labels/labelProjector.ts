@@ -9,7 +9,7 @@ import {
   type PlanetKey,
 } from '../../data/celestialCatalog';
 import { DEEP_SKY_OBJECTS } from '../../data/deepSkyCatalog';
-import type { LumenMode, PickedBody, VaultStarDTO } from '../types';
+import type { OrtiumMode, PickedBody, VaultStarDTO } from '../types';
 import { CONSTELLATION_CENTROIDS } from './constellationCentroids';
 import { createLabelCollisionFilter } from './labelCollision';
 
@@ -23,7 +23,7 @@ export interface LabelProjector {
   setVaultStars: (stars: VaultStarDTO[]) => void;
   markDirty: () => void;
   update: (params: {
-    mode: LumenMode;
+    mode: OrtiumMode;
     selected: PickedBody | null;
     camera: THREE.PerspectiveCamera;
     width: number;

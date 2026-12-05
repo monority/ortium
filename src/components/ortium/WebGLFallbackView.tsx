@@ -1,11 +1,11 @@
 import { Sparkles } from 'lucide-react';
 import { OBSERVATORY_STARS, SOLAR_PLANETS } from '../../data/celestialCatalog';
-import type { LumenMode, VaultStarDTO } from '../../engine/types';
+import type { OrtiumMode, VaultStarDTO } from '../../engine/types';
 import { Button } from '../../ui/Button';
 import { Surface } from '../../ui/Surface';
 
 interface WebGLFallbackViewProps {
-  mode: LumenMode;
+  mode: OrtiumMode;
   vaultStars: VaultStarDTO[];
   reason: string;
   onResonate: (id: string) => void;

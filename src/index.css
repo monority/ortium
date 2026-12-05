@@ -1,8 +1,8 @@
 @import "tailwindcss";
 @import "./styles/monorityTokens.css";
 @import "./styles/monorityPrimitives.css";
-@import "./styles/lumenViewport.css";
-@import "./styles/lumenDocs.css";
+@import "./styles/ortiumViewport.css";
+@import "./styles/ortiumDocs.css";
 
 @theme {
   --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;

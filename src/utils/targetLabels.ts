@@ -6,10 +6,10 @@ import {
   SOLAR_PLANETS,
 } from '../data/celestialCatalog';
 import { DEEP_SKY_OBJECTS } from '../data/deepSkyCatalog';
-import type { LumenMode, PickedBody, VaultStarDTO } from '../engine/types';
+import type { OrtiumMode, PickedBody, VaultStarDTO } from '../engine/types';
 
 export function resolveTargetLabel(
-  mode: LumenMode,
+  mode: OrtiumMode,
   selected: PickedBody | null,
   vaultStars: VaultStarDTO[],
 ): string {
@@ -37,7 +37,7 @@ export function resolveTargetLabel(
 }
 
 export function pickDriftTarget(
-  mode: LumenMode,
+  mode: OrtiumMode,
   selected: PickedBody | null,
   vaultStars: VaultStarDTO[],
 ): PickedBody {

@@ -12,14 +12,14 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import type { LumenMode, ObservatoryFilter } from '../../engine/types';
-import type { TimeScale } from '../../hooks/useLumenHudState';
+import type { OrtiumMode, ObservatoryFilter } from '../../engine/types';
+import type { TimeScale } from '../../hooks/useOrtiumHudState';
 import { Button } from '../../ui/Button';
 import { Kbd } from '../../ui/Kbd';
 import { Surface } from '../../ui/Surface';
 
 interface ControlsPopoverProps {
-  mode: LumenMode;
+  mode: OrtiumMode;
   constellationsVisible: boolean;
   celestialGridVisible: boolean;
   observatoryFilter: ObservatoryFilter;

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RAYMARCH_GLSL_COMMON, RAYMARCH_NEBULA_VERT } from './raymarchNebulaCore';
+import { RAYMARCH_GLSL_COMMON, RAYMARCH_VERT } from './raymarchCore';
 
 export function createBlackHoleMaterial(
   radius: number,
@@ -125,7 +125,7 @@ export function createBlackHoleMaterial(
   `;
 
   return new THREE.ShaderMaterial({
-    vertexShader: RAYMARCH_NEBULA_VERT,
+    vertexShader: RAYMARCH_VERT,
     fragmentShader,
     transparent: true,
     depthWrite: false,

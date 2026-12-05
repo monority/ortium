@@ -1,4 +1,4 @@
-export const RAYMARCH_NEBULA_VERT = /* glsl */ `
+export const RAYMARCH_VERT = /* glsl */ `
   varying vec3 vWorldPos;
   varying vec3 vCenterWorld;
 

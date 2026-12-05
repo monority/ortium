@@ -1,22 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DocsShell } from './components/docs/DocsShell';
-import { BottomControlDock } from './components/lumen/BottomControlDock';
-import { CoordinateSearchModal } from './components/lumen/CoordinateSearchModal';
-import { IgniteStarModal } from './components/lumen/IgniteStarModal';
-import { LumenCanvasStage } from './components/lumen/LumenCanvasStage';
-import { ShareCardModal } from './components/lumen/ShareCardModal';
-import { TopNavBar, type TopNavView } from './components/lumen/TopNavBar';
-import { VaultErrorBanner } from './components/lumen/VaultErrorBanner';
+import { BottomControlDock } from './components/ortium/BottomControlDock';
+import { CoordinateSearchModal } from './components/ortium/CoordinateSearchModal';
+import { IgniteStarModal } from './components/ortium/IgniteStarModal';
+import { OrtiumCanvasStage } from './components/ortium/OrtiumCanvasStage';
+import { ShareCardModal } from './components/ortium/ShareCardModal';
+import { TopNavBar, type TopNavView } from './components/ortium/TopNavBar';
+import { VaultErrorBanner } from './components/ortium/VaultErrorBanner';
 import type { SpectralKey } from './data/celestialCatalog';
 import { computePlanetHeliocentricAngles, formatUtcEphemerisDate } from './data/ephemerisJ2000';
 import { playResonanceChime } from './engine/audio/resonanceAudio';
 import { playOpticalTransition } from './engine/audio/spaceAmbienceAudio';
-import type { LumenEngine } from './engine/LumenEngine';
+import type { OrtiumEngine } from './engine/OrtiumEngine';
 import { resolveBodyMode } from './engine/targetFocusResolver';
-import type { LumenMode, PickedBody, VaultStarDTO } from './engine/types';
+import type { OrtiumMode, PickedBody, VaultStarDTO } from './engine/types';
 import { useCosmicTour } from './hooks/useCosmicTour';
-import { useLumenHudState } from './hooks/useLumenHudState';
-import { useLumenShortcuts } from './hooks/useLumenShortcuts';
+import { useOrtiumHudState } from './hooks/useOrtiumHudState';
+import { useOrtiumShortcuts } from './hooks/useOrtiumShortcuts';
 import { useSpaceAmbience } from './hooks/useSpaceAmbience';
 import { useVaultState } from './hooks/useVaultState';
 import { parseInitialDeepLink, syncUrlToSelection } from './utils/deepLinks';
@@ -24,14 +24,14 @@ import { pickDriftTarget } from './utils/targetLabels';
 
 export default function App() {
   const initialLink = useMemo(() => parseInitialDeepLink(), []);
-  const engineRef = useRef<LumenEngine | null>(null);
+  const engineRef = useRef<OrtiumEngine | null>(null);
   const appliedInitialTarget = useRef(false);
 
-  const [activeMode, setActiveMode] = useState<LumenMode>(initialLink.mode);
+  const [activeMode, setActiveMode] = useState<OrtiumMode>(initialLink.mode);
   const [docsOpen, setDocsOpen] = useState(false);
   const [selected, setSelected] = useState<PickedBody | null>(initialLink.target);
 
-  const hud = useLumenHudState();
+  const hud = useOrtiumHudState();
   const vault = useVaultState(initialLink.requestedStarId);
   useSpaceAmbience(hud.audioEnabled, activeMode);
 
@@ -121,7 +121,7 @@ export default function App() {
     engineRef.current?.resetCamera();
   }, [tour]);
 
-  useLumenShortcuts({
+  useOrtiumShortcuts({
     enabled: hud.activeModal === null && !docsOpen,
     onOpenSearch: () => hud.setActiveModal('search'),
     onToggleZen: hud.toggleZen,
@@ -146,7 +146,7 @@ export default function App() {
 
       <main className="relative h-full w-full overflow-hidden">
         <div className={docsOpen ? 'pointer-events-none invisible absolute inset-0' : 'absolute inset-0'}>
-          <LumenCanvasStage
+          <OrtiumCanvasStage
             mode={activeMode} vaultStars={vault.stars}
             constellationsVisible={hud.constellationsVisible}
             celestialGridVisible={hud.celestialGridVisible}

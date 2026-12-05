@@ -32,12 +32,12 @@ interface ShareDetails {
 }
 
 function resolveShareDetails(selected: PickedBody | null, vaultStars: VaultStarDTO[]): ShareDetails {
-  const base = typeof window !== 'undefined' ? window.location.origin : 'https://lumen.monority.dev';
+  const base = typeof window !== 'undefined' ? window.location.origin : 'https://ortium.monority.dev';
 
   if (!selected) {
     return {
       url: base,
-      title: 'LUMEN Observatory',
+      title: 'ORTIUM Observatory',
       subtitle: 'Interactive 3D Sky & Secret Vault',
       excerpt: 'Explore the J2000 sky, Solar System worlds, moons, comets, and luminous secrets.',
     };
@@ -140,7 +140,7 @@ export function ShareCardModal({ open, selected, vaultStars, onClose }: ShareCar
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold tracking-[0.22em] text-[var(--mr-text-primary)]">
-              LUMEN
+              ORTIUM
             </span>
             <SpectralDot spectral={details.spectral} />
           </div>

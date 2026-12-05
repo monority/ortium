@@ -1,18 +1,18 @@
 import { HALLEY_COMET, OBSERVATORY_STARS, SOL_BODY, SOLAR_MOONS, SOLAR_PLANETS, type SpectralKey } from '../../data/celestialCatalog';
 import { DEEP_SKY_OBJECTS, type DeepSkyKind } from '../../data/deepSkyCatalog';
-import type { LumenMode, PickedBody, VaultStarDTO } from '../../engine/types';
+import type { OrtiumMode, PickedBody, VaultStarDTO } from '../../engine/types';
 import { ListRow } from '../../ui/ListRow';
 import { SpectralDot } from '../../ui/SpectralDot';
 import { Surface } from '../../ui/Surface';
 
 interface BodyPickerPopoverProps {
-  mode: LumenMode;
+  mode: OrtiumMode;
   selected: PickedBody | null;
   vaultStars: VaultStarDTO[];
   onSelect: (target: PickedBody) => void;
 }
 
-const HEADERS: Record<LumenMode, string> = {
+const HEADERS: Record<OrtiumMode, string> = {
   observatory: 'Observatory Catalog',
   system: 'Solar System Bodies',
   vault: 'Luminous Vault Stars',

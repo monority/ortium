@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { LumenEngine } from '../../engine/LumenEngine';
-import type { LumenMode, ObservatoryFilter, PickedBody, VaultStarDTO } from '../../engine/types';
-import type { TimeScale } from '../../hooks/useLumenHudState';
+import { OrtiumEngine } from '../../engine/OrtiumEngine';
+import type { OrtiumMode, ObservatoryFilter, PickedBody, VaultStarDTO } from '../../engine/types';
+import type { TimeScale } from '../../hooks/useOrtiumHudState';
 import { Kbd } from '../../ui/Kbd';
 import { Surface } from '../../ui/Surface';
 import { WebGLFallbackView } from './WebGLFallbackView';
 
-interface LumenCanvasStageProps {
-  mode: LumenMode;
+interface OrtiumCanvasStageProps {
+  mode: OrtiumMode;
   vaultStars: VaultStarDTO[];
   constellationsVisible: boolean;
   celestialGridVisible: boolean;
@@ -19,14 +19,14 @@ interface LumenCanvasStageProps {
   zenMode: boolean;
   paused?: boolean;
   hintDismissed: boolean;
-  engineRef: React.MutableRefObject<LumenEngine | null>;
+  engineRef: React.MutableRefObject<OrtiumEngine | null>;
   onSelect: (body: PickedBody | null) => void;
   onUserInteract?: () => void;
   onDismissHint: () => void;
   onResonateFallback: (id: string) => void;
 }
 
-export function LumenCanvasStage({
+export function OrtiumCanvasStage({
   mode,
   vaultStars,
   constellationsVisible,
@@ -44,7 +44,7 @@ export function LumenCanvasStage({
   onUserInteract,
   onDismissHint,
   onResonateFallback,
-}: LumenCanvasStageProps) {
+}: OrtiumCanvasStageProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
   const labelOverlayRef = useRef<HTMLDivElement | null>(null);
   const telemetryRef = useRef<HTMLDivElement | null>(null);
@@ -61,9 +61,9 @@ export function LumenCanvasStage({
     const overlay = labelOverlayRef.current;
     if (!container || !overlay) return;
 
-    let engine: LumenEngine | null = null;
+    let engine: OrtiumEngine | null = null;
     try {
-      engine = new LumenEngine(container, overlay, telemetryRef.current, {
+      engine = new OrtiumEngine(container, overlay, telemetryRef.current, {
         onSelect: (picked) => onSelectRef.current(picked),
         onHover: (label) => setHoveredLabel(label),
         onUserInteract: () => onUserInteractRef.current?.(),

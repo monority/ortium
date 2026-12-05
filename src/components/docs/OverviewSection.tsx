@@ -2,14 +2,14 @@ import { ArrowUpRight } from 'lucide-react';
 import { OBSERVATORY_STARS, SOLAR_PLANETS } from '../../data/celestialCatalog';
 import { DEEP_SKY_OBJECTS } from '../../data/deepSkyCatalog';
 import { REALM_DOCS } from '../../data/docsCatalog';
-import type { LumenMode } from '../../engine/types';
+import type { OrtiumMode } from '../../engine/types';
 import { Button } from '../../ui/Button';
 import { Callout } from '../../ui/Callout';
 import { Surface } from '../../ui/Surface';
 
 interface OverviewSectionProps {
   vaultStarCount: number;
-  onEnterMode: (mode: LumenMode) => void;
+  onEnterMode: (mode: OrtiumMode) => void;
 }
 
 export function OverviewSection({
@@ -30,7 +30,7 @@ export function OverviewSection({
           Introduction · Presentation
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--mr-text-primary)] sm:text-4xl">
-          LUMEN Celestial Observatory
+          ORTIUM Celestial Observatory
         </h1>
         <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[var(--mr-text-secondary)]">
           An interactive WebGL observatory built with the architectural discipline of{' '}
@@ -75,7 +75,7 @@ export function OverviewSection({
           Three Realms
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--mr-text-secondary)]">
-          LUMEN separates deep-sky astronomy, heliocentric orbital mechanics, and social star
+          ORTIUM separates deep-sky astronomy, heliocentric orbital mechanics, and social star
           preservation into three dedicated 3D realms sharing one damped camera rig.
         </p>
 

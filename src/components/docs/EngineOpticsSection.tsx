@@ -125,7 +125,7 @@ export function EngineOpticsSection({ onFocusBody }: EngineOpticsSectionProps) {
         </div>
 
         <Callout title="Adaptive Software WebGL Safeguard" className="mt-6">
-          On software renderers (SwiftShader, LLVMpipe), LUMEN automatically drops pixel ratio to
+          On software renderers (SwiftShader, LLVMpipe), ORTIUM automatically drops pixel ratio to
           1.0, switches to a 30 Hz paced frame loop, disables expensive post-processing passes, and
           pauses rendering completely while Docs is open.
         </Callout>
