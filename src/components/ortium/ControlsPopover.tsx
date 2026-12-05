@@ -12,9 +12,16 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import {
+  EPHEMERIS_MAX_ISO,
+  EPHEMERIS_MIN_ISO,
+  EPHEMERIS_PRESETS,
+  toIsoDateInput,
+} from '../../data/ephemerisJ2000';
 import type { OrtiumMode, ObservatoryFilter } from '../../engine/types';
 import type { TimeScale } from '../../hooks/useOrtiumHudState';
 import { Button } from '../../ui/Button';
+import { Input } from '../../ui/Input';
 import { Kbd } from '../../ui/Kbd';
 import { Surface } from '../../ui/Surface';
 
@@ -26,6 +33,7 @@ interface ControlsPopoverProps {
   orbitsVisible: boolean;
   orbitalMotion: boolean;
   timeScale: TimeScale;
+  ephemerisIso: string;
   ephemerisDate: string | null;
   labelsVisible: boolean;
   audioEnabled: boolean;
@@ -35,7 +43,7 @@ interface ControlsPopoverProps {
   onToggleOrbits: () => void;
   onToggleMotion: () => void;
   onCycleTimeScale: () => void;
-  onApplyLiveEphemeris: () => void;
+  onApplyEphemerisDate: (iso?: string) => void;
   onToggleLabels: () => void;
   onToggleAudio: () => void;
   onResetCamera: () => void;
@@ -57,8 +65,10 @@ function ControlRow({ label, control }: { label: string; control: React.ReactNod
 }
 
 export function ControlsPopover(p: ControlsPopoverProps) {
+  const todayIso = toIsoDateInput();
+
   return (
-    <Surface elevation="raised" className="mr-animate-in w-[272px] overflow-hidden">
+    <Surface elevation="raised" className="mr-animate-in w-[min(284px,calc(100vw-1.5rem))] overflow-hidden">
       <div className="border-b border-[var(--mr-border-subtle)] px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--mr-text-tertiary)]">
         Viewport Controls
       </div>
@@ -98,15 +108,45 @@ export function ControlsPopover(p: ControlsPopoverProps) {
 
         {p.mode === 'system' && (
           <>
-            <ControlRow
-              label="Ephemeris J2000"
-              control={
-                <Button variant={p.ephemerisDate ? 'secondary' : 'outline'} size="xs" onClick={p.onApplyLiveEphemeris}>
-                  <Calendar className="h-3.5 w-3.5" />
-                  {p.ephemerisDate ?? 'Today'}
+            <div className="space-y-2 px-3 py-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs text-[var(--mr-text-secondary)]">
+                  <Calendar className="h-3.5 w-3.5 text-[var(--mr-text-tertiary)]" />
+                  Ephemeris J2000
+                </span>
+                <span className="font-mono text-[10px] text-[var(--mr-accent-solid)] tabular-nums">
+                  {p.ephemerisDate ?? 'Live'}
+                </span>
+              </div>
+              <Input
+                type="date"
+                min={EPHEMERIS_MIN_ISO}
+                max={EPHEMERIS_MAX_ISO}
+                value={p.ephemerisIso}
+                aria-label="Solar System J2000 date"
+                onChange={(e) => { if (e.target.value) p.onApplyEphemerisDate(e.target.value); }}
+                className="h-8 px-2 font-mono text-xs tabular-nums"
+              />
+              <div className="flex flex-wrap gap-1">
+                <Button
+                  variant={p.ephemerisIso === todayIso && p.ephemerisDate ? 'secondary' : 'outline'}
+                  size="xs"
+                  onClick={() => p.onApplyEphemerisDate()}
+                >
+                  Today
                 </Button>
-              }
-            />
+                {EPHEMERIS_PRESETS.map((preset) => (
+                  <Button
+                    key={preset.id}
+                    variant={p.ephemerisIso === preset.isoDate && p.ephemerisDate ? 'secondary' : 'outline'}
+                    size="xs"
+                    onClick={() => p.onApplyEphemerisDate(preset.isoDate)}
+                  >
+                    {preset.label}
+                  </Button>
+                ))}
+              </div>
+            </div>
             <ControlRow
               label="Orbital Paths"
               control={

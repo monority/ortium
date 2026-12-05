@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
+import { toIsoDateInput } from '../data/ephemerisJ2000';
 import type { ObservatoryFilter } from '../engine/types';
 
-type ActiveModal = 'ignite' | 'search' | 'share' | null;
+type ActiveModal = 'ignite' | 'search' | 'share' | 'photo' | null;
 export type TimeScale = 0.5 | 1 | 4;
 
 const SCALE_SEQUENCE: readonly TimeScale[] = [0.5, 1, 4];
@@ -19,6 +20,7 @@ export function useOrtiumHudState() {
   const [zenMode, setZenMode] = useState(false);
   const [hintDismissed, setHintDismissed] = useState(false);
   const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+  const [ephemerisIso, setEphemerisIso] = useState<string>(() => toIsoDateInput());
   const [ephemerisDate, setEphemerisDate] = useState<string | null>(null);
 
   const toggleConstellations = useCallback(() => setConstellationsVisible((v) => !v), []);
@@ -36,7 +38,10 @@ export function useOrtiumHudState() {
   const toggleZen = useCallback(() => setZenMode((v) => !v), []);
   const dismissHint = useCallback(() => setHintDismissed(true), []);
   const closeModal = useCallback(() => setActiveModal(null), []);
-  const markEphemerisDate = useCallback((label: string) => setEphemerisDate(label), []);
+  const markEphemerisDate = useCallback((iso: string, label: string) => {
+    setEphemerisIso(iso);
+    setEphemerisDate(label);
+  }, []);
 
   return {
     constellationsVisible,
@@ -50,6 +55,7 @@ export function useOrtiumHudState() {
     zenMode,
     hintDismissed,
     activeModal,
+    ephemerisIso,
     ephemerisDate,
     setZenMode,
     setActiveModal,

@@ -47,9 +47,42 @@ export function computePlanetHeliocentricAngles(date = new Date()): Record<Plane
   return result;
 }
 
-export function formatUtcEphemerisDate(date = new Date()): string {
+export interface EphemerisPreset {
+  id: string;
+  label: string;
+  isoDate: string;
+}
+
+export const EPHEMERIS_MIN_ISO = '1900-01-01';
+export const EPHEMERIS_MAX_ISO = '2150-12-31';
+
+export const EPHEMERIS_PRESETS: readonly EphemerisPreset[] = [
+  { id: 'j2000', label: 'J2000', isoDate: '2000-01-01' },
+  { id: 'apollo11', label: 'Apollo 11', isoDate: '1969-07-20' },
+  { id: 'halley2061', label: 'Halley 2061', isoDate: '2061-07-28' },
+];
+
+export function toIsoDateInput(date = new Date()): string {
   const y = date.getUTCFullYear();
   const m = String(date.getUTCMonth() + 1).padStart(2, '0');
   const day = String(date.getUTCDate()).padStart(2, '0');
-  return `${y}-${m}-${day} UTC`;
+  return `${y}-${m}-${day}`;
+}
+
+export function parseIsoUtcDate(iso: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  if (year < 1900 || year > 2150 || month < 1 || month > 12 || day < 1 || day > 31) return null;
+  const parsed = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
+  if (parsed.getUTCFullYear() !== year || parsed.getUTCMonth() !== month - 1 || parsed.getUTCDate() !== day) {
+    return null;
+  }
+  return parsed;
+}
+
+export function formatUtcEphemerisDate(date = new Date()): string {
+  return `${toIsoDateInput(date)} UTC`;
 }

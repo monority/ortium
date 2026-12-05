@@ -4,8 +4,18 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 export interface RendererBundle {
   renderer: THREE.WebGLRenderer;
   isSoftwareGl: boolean;
+  isMobileGpu: boolean;
   envMap: THREE.Texture;
   disposeEnv: () => void;
+}
+
+function detectMobileGpu(isSoftwareGl: boolean): boolean {
+  if (isSoftwareGl || typeof window === 'undefined') return false;
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  const smallViewport = Math.min(window.innerWidth, window.innerHeight) <= 900;
+  const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  const lowMem = typeof mem === 'number' && mem <= 4;
+  return (coarse && smallViewport) || lowMem;
 }
 
 function detectSoftwareGl(): { supported: boolean; isSoftwareGl: boolean } {
@@ -34,10 +44,11 @@ export function createOrtiumRenderer(container: HTMLElement): RendererBundle {
   if (!supported) {
     throw new Error('WebGL2 is unavailable on this device.');
   }
+  const isMobileGpu = detectMobileGpu(isSoftwareGl);
 
   const renderer = new THREE.WebGLRenderer({
     antialias: !isSoftwareGl,
-    powerPreference: 'high-performance',
+    powerPreference: isMobileGpu ? 'default' : 'high-performance',
     alpha: false,
     stencil: false,
   });
@@ -45,7 +56,8 @@ export function createOrtiumRenderer(container: HTMLElement): RendererBundle {
   const width = Math.max(container.clientWidth, 1);
   const height = Math.max(container.clientHeight, 1);
   renderer.setSize(width, height);
-  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  const maxDpr = isMobileGpu ? 1.5 : 2;
+  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, maxDpr));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
@@ -61,6 +73,7 @@ export function createOrtiumRenderer(container: HTMLElement): RendererBundle {
   return {
     renderer,
     isSoftwareGl,
+    isMobileGpu,
     envMap: envTarget.texture,
     disposeEnv: () => envTarget.dispose(),
   };

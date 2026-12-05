@@ -43,11 +43,14 @@ export function createCameraController(
 ): CameraController {
   const camera = new THREE.PerspectiveCamera(BASE_FOV, Math.max(width, 1) / Math.max(height, 1), 0.35, 2600);
   const controls = new OrbitControls(camera, domElement);
+  domElement.style.touchAction = 'none';
   controls.enableDamping = true;
   controls.dampingFactor = 0.055;
   controls.rotateSpeed = 0.62;
   controls.zoomSpeed = 0.88;
   controls.panSpeed = 0.68;
+  controls.touches = { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_ROTATE };
+  const isCoarsePointer = typeof window !== 'undefined' && (window.matchMedia?.('(pointer: coarse)').matches ?? false);
 
   const goalPos = new THREE.Vector3();
   const goalTarget = new THREE.Vector3();
@@ -70,10 +73,11 @@ export function createCameraController(
   controls.addEventListener('end', onControlEnd);
 
   const onPointerMove = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') return;
     ptrX = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2;
     ptrY = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2;
   };
-  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  if (!isCoarsePointer) window.addEventListener('pointermove', onPointerMove, { passive: true });
 
   const pressedKeys = new Set<string>();
   const onKeyDown = (e: KeyboardEvent) => {
@@ -179,7 +183,7 @@ export function createCameraController(
         if (pressedKeys.has('KeyQ')) _delta.y -= speed * 0.75;
         camera.position.add(_delta);
         controls.target.add(_delta);
-      } else if (!userDragging) {
+      } else if (!userDragging && !isCoarsePointer) {
         // Scale cursor micro-parallax by target distance so close-up inspections stay rock-steady
         const distScale = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) / 180, 0.08, 1.0);
         const prevX = smoothPtrX;

@@ -28,10 +28,10 @@ ORTIUM is a 3D celestial observatory running directly in the browser. Move freel
 
 - **3D Night Sky Observatory** — J2000 celestial sphere with a 40,000-star Milky Way band, 39 cataloged bright stars, and 8 constellations with blackbody spectral colors and close-up animated stellar surfaces.
 - **Deep-Sky Objects in 3D** — Orbit M31 Andromeda, the Orion Nebula (M42), the Pleiades (M45), the Crab Nebula (M1), the Ring Nebula (M57), Hercules (M13), and Sagittarius A\* from any angle, with Optical, JWST Infrared, and H-α filters.
-- **Live Solar System** — Explore Sol, all 9 worlds (including Pluto & Charon), 10 selectable moons, 1P/Halley with solar-aligned tails, the Asteroid Belt, and the Kuiper Belt with real-time orbital motion, time speed controls, and lunar eclipses.
+- **Live Solar System & J2000 Date Picker** — Explore Sol, all 9 worlds (including Pluto & Charon), 10 selectable moons, 1P/Halley with solar-aligned tails, the Asteroid Belt, and the Kuiper Belt with real-time orbital motion, lunar eclipses, and an interactive UTC date picker (`1900`–`2150`).
 - **Community Star Vault** — Ignite one star per day with a title, a short note, and a spectral class, send resonance ripples to other stars, and browse the shared spiral constellation.
-- **Cosmic Tour, Audio & Sharing** — Launch a guided tour across notable bodies, enable optional Web Audio space ambience, press `H` for Zen mode (zero UI), search any coordinate with `/`, or copy a direct link to any star or planet.
-- **Monority OLED Interface** — High-contrast dark interface with keyboard shortcuts and a built-in guide directly inside the app.
+- **Photo Mode, Audio & Sharing** — Capture Signed Card or Raw 3D PNG screenshots with `P`, launch a guided Cosmic Tour, enable Web Audio space ambience, press `H` for Zen mode, search with `/`, or copy a direct link to any object.
+- **Monority OLED Interface & Mobile Touch** — High-contrast dark interface with keyboard shortcuts, built-in guide, native touch orbit and pinch-zoom, and adaptive mobile rendering.
 
 ---
 

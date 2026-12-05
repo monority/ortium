@@ -202,14 +202,11 @@ export const VAULT_API_DOCS: ApiEndpointDoc[] = [
   { method: 'DELETE', path: '/api/vault/stars/:id', summary: 'Allows the verified original author session to extinguish their own star.' },
 ];
 
-export interface ShortcutDoc {
-  keys: string[];
-  action: string;
-  scope: string;
-}
+export interface ShortcutDoc { keys: string[]; action: string; scope: string; }
 
 export const SHORTCUT_DOCS: ShortcutDoc[] = [
   { keys: ['/'], action: 'Open coordinate & catalog search', scope: '3D Viewport' },
+  { keys: ['P'], action: 'Open Photo Mode PNG capture', scope: '3D Viewport' },
   { keys: ['H'], action: 'Toggle Zen mode (hide all chrome)', scope: '3D Viewport' },
   { keys: ['R'], action: 'Reset camera to realm home view', scope: '3D Viewport' },
   { keys: ['Esc'], action: 'Clear selection or exit Zen mode', scope: 'Global' },

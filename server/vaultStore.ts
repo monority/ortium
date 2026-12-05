@@ -80,6 +80,10 @@ export class VaultStore {
       });
   }
 
+  flush(): Promise<void> {
+    return this.writeQueue;
+  }
+
   getTodayClaim(observerHash: string): string | null {
     return this.data.dailyClaims[`${observerHash}:${getUtcDateKey()}`] ?? null;
   }

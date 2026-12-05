@@ -4,6 +4,7 @@ interface ShortcutHandlers {
   enabled: boolean;
   onOpenSearch: () => void;
   onToggleZen: () => void;
+  onCapturePhoto: () => void;
   onResetCamera: () => void;
   onEscape: () => void;
 }
@@ -33,6 +34,8 @@ export function useOrtiumShortcuts(handlers: ShortcutHandlers): void {
         current.onOpenSearch();
       } else if (event.key.toLowerCase() === 'h') {
         current.onToggleZen();
+      } else if (event.key.toLowerCase() === 'p') {
+        current.onCapturePhoto();
       } else if (event.key.toLowerCase() === 'r') {
         current.onResetCamera();
       } else if (event.key === 'Escape') {

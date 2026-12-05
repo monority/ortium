@@ -1,14 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ChevronUp,
-  Compass,
-  Eye,
-  EyeOff,
-  Play,
-  Search,
-  Shuffle,
-  SlidersHorizontal,
-  Square,
+  Camera, ChevronUp, Compass, Eye, EyeOff, Play, Search, Shuffle, SlidersHorizontal, Square,
 } from 'lucide-react';
 import type { OrtiumMode, ObservatoryFilter, PickedBody, VaultStarDTO } from '../../engine/types';
 import type { TimeScale } from '../../hooks/useOrtiumHudState';
@@ -32,6 +24,7 @@ interface BottomControlDockProps {
   orbitsVisible: boolean;
   orbitalMotion: boolean;
   timeScale: TimeScale;
+  ephemerisIso: string;
   ephemerisDate: string | null;
   labelsVisible: boolean;
   audioEnabled: boolean;
@@ -46,12 +39,13 @@ interface BottomControlDockProps {
   onToggleOrbits: () => void;
   onToggleMotion: () => void;
   onCycleTimeScale: () => void;
-  onApplyLiveEphemeris: () => void;
+  onApplyEphemerisDate: (iso?: string) => void;
   onDriftRandom: () => void;
   onToggleTour: () => void;
   onToggleLabels: () => void;
   onToggleAudio: () => void;
   onToggleZen: () => void;
+  onCapturePhoto: () => void;
   onOpenSearch: () => void;
   onResetCamera: () => void;
   onResonate: (star: VaultStarDTO) => void;
@@ -71,9 +65,7 @@ export function BottomControlDock(props: BottomControlDockProps) {
     const onPointerDown = (event: PointerEvent) => {
       if (dockRef.current && !dockRef.current.contains(event.target as Node)) setPopover(null);
     };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setPopover(null);
-    };
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') setPopover(null); };
     window.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('keydown', onKeyDown);
     return () => {
@@ -84,7 +76,12 @@ export function BottomControlDock(props: BottomControlDockProps) {
 
   if (props.zenMode) {
     return (
-      <div className="fixed bottom-5 right-5 z-30">
+      <div className="fixed bottom-4 right-4 z-30 flex items-center gap-2 sm:bottom-5 sm:right-5">
+        <Button variant="secondary" size="sm" onClick={props.onCapturePhoto} title="Photo Mode (P)">
+          <Camera className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Capture</span>
+          <Kbd>P</Kbd>
+        </Button>
         <Button variant="secondary" size="sm" onClick={props.onToggleZen}>
           <Eye className="h-3.5 w-3.5" />
           Show HUD
@@ -99,7 +96,7 @@ export function BottomControlDock(props: BottomControlDockProps) {
   return (
     <>
       {props.selected && (
-        <aside className="mr-animate-in fixed bottom-20 left-5 z-30 w-[320px] max-w-[calc(100vw-2.5rem)]">
+        <aside className="mr-animate-in fixed bottom-[76px] left-3 right-3 z-30 sm:bottom-20 sm:left-5 sm:right-auto sm:w-[320px]">
           <InspectorStrip
             selected={props.selected}
             vaultStars={props.vaultStars}
@@ -115,10 +112,10 @@ export function BottomControlDock(props: BottomControlDockProps) {
         </aside>
       )}
 
-      <div className="pointer-events-none fixed inset-x-0 bottom-5 z-30 flex justify-center px-4">
-        <div ref={dockRef} className="pointer-events-auto relative flex flex-col items-center">
+      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-2 sm:bottom-5 sm:px-4">
+        <div ref={dockRef} className="pointer-events-auto relative flex max-w-full flex-col items-center">
           {popover === 'picker' && (
-            <div className="absolute bottom-[calc(100%+10px)] left-0">
+            <div className="absolute bottom-[calc(100%+10px)] left-0 max-w-[calc(100vw-1.5rem)]">
               <BodyPickerPopover
                 mode={props.mode}
                 selected={props.selected}
@@ -129,7 +126,7 @@ export function BottomControlDock(props: BottomControlDockProps) {
           )}
 
           {popover === 'controls' && (
-            <div className="absolute bottom-[calc(100%+10px)] right-0">
+            <div className="absolute bottom-[calc(100%+10px)] right-0 max-w-[calc(100vw-1.5rem)]">
               <ControlsPopover
                 mode={props.mode}
                 constellationsVisible={props.constellationsVisible}
@@ -138,6 +135,7 @@ export function BottomControlDock(props: BottomControlDockProps) {
                 orbitsVisible={props.orbitsVisible}
                 orbitalMotion={props.orbitalMotion}
                 timeScale={props.timeScale}
+                ephemerisIso={props.ephemerisIso}
                 ephemerisDate={props.ephemerisDate}
                 labelsVisible={props.labelsVisible}
                 audioEnabled={props.audioEnabled}
@@ -147,7 +145,7 @@ export function BottomControlDock(props: BottomControlDockProps) {
                 onToggleOrbits={props.onToggleOrbits}
                 onToggleMotion={props.onToggleMotion}
                 onCycleTimeScale={props.onCycleTimeScale}
-                onApplyLiveEphemeris={props.onApplyLiveEphemeris}
+                onApplyEphemerisDate={props.onApplyEphemerisDate}
                 onToggleLabels={props.onToggleLabels}
                 onToggleAudio={props.onToggleAudio}
                 onResetCamera={() => { props.onResetCamera(); setPopover(null); }}
@@ -155,7 +153,7 @@ export function BottomControlDock(props: BottomControlDockProps) {
             </div>
           )}
 
-          <Surface elevation="sunken" className="flex items-center gap-1 px-1.5 py-1">
+          <Surface elevation="sunken" className="flex max-w-[calc(100vw-1rem)] items-center gap-0.5 overflow-x-auto px-1.5 py-1 sm:gap-1">
             <Button
               variant={popover === 'picker' ? 'secondary' : 'ghost'}
               size="sm"
@@ -163,11 +161,11 @@ export function BottomControlDock(props: BottomControlDockProps) {
               aria-expanded={popover === 'picker'}
             >
               <Compass className="h-3.5 w-3.5" />
-              <span className="max-w-[126px] truncate">{targetLabel}</span>
+              <span className="max-w-[96px] truncate sm:max-w-[126px]">{targetLabel}</span>
               <ChevronUp className="h-3 w-3 text-[var(--mr-text-tertiary)]" />
             </Button>
 
-            <span className="h-4 w-px bg-[var(--mr-border-subtle)]" aria-hidden="true" />
+            <span className="h-4 w-px shrink-0 bg-[var(--mr-border-subtle)]" aria-hidden="true" />
 
             <Button
               variant={props.tourActive ? 'primary' : 'ghost'}
@@ -187,7 +185,7 @@ export function BottomControlDock(props: BottomControlDockProps) {
             <Button variant="ghost" size="sm" onClick={props.onOpenSearch} title="Search sky (/)">
               <Search className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Search</span>
-              <Kbd>/</Kbd>
+              <span className="hidden sm:inline"><Kbd>/</Kbd></span>
             </Button>
 
             <Button
@@ -201,13 +199,13 @@ export function BottomControlDock(props: BottomControlDockProps) {
               <span className="hidden sm:inline">Controls</span>
             </Button>
 
-            <span className="h-4 w-px bg-[var(--mr-border-subtle)]" aria-hidden="true" />
+            <Button variant="ghost" size="sm" iconOnly onClick={props.onCapturePhoto} aria-label="Photo Mode (P)" title="Photo Mode (P)">
+              <Camera className="h-3.5 w-3.5" />
+            </Button>
 
-            <Button
-              variant="ghost" size="sm" iconOnly
-              onClick={props.onToggleZen}
-              aria-label="Hide HUD (H)" title="Hide HUD (H)"
-            >
+            <span className="h-4 w-px shrink-0 bg-[var(--mr-border-subtle)]" aria-hidden="true" />
+
+            <Button variant="ghost" size="sm" iconOnly onClick={props.onToggleZen} aria-label="Hide HUD (H)" title="Hide HUD (H)">
               <EyeOff className="h-3.5 w-3.5" />
             </Button>
           </Surface>

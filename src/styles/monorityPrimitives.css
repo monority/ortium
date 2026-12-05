@@ -201,3 +201,9 @@
 .mr-spectral-dot[data-spectral="G"] { background-color: var(--mr-spectral-g); }
 .mr-spectral-dot[data-spectral="K"] { background-color: var(--mr-spectral-k); }
 .mr-spectral-dot[data-spectral="M"] { background-color: var(--mr-spectral-m); }
+
+@media (pointer: coarse) {
+  .mr-btn[data-size="sm"] { min-height: 2.35rem; }
+  .mr-btn[data-icon-only="true"][data-size="sm"] { min-width: 2.35rem; }
+}
+

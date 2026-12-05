@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { PlanetKey } from '../data/celestialCatalog';
 import { createCameraController, type CameraController } from './camera/cameraController';
+import type { RawSnapshotPayload } from './captureSnapshot';
 import { createOrtiumRenderer, createPacedLoop, type RendererBundle } from './glCapabilities';
 import { createLabelProjector, type LabelProjector } from './labels/labelProjector';
 import { createProxyPicker, type ProxyPicker } from './picking/proxyRaycaster';
@@ -38,12 +39,13 @@ export class OrtiumEngine {
     private readonly callbacks: EngineCallbacks,
   ) {
     this.bundle = createOrtiumRenderer(container);
-    const { renderer, isSoftwareGl, envMap } = this.bundle;
+    const { renderer, isSoftwareGl, isMobileGpu, envMap } = this.bundle;
     container.appendChild(renderer.domElement);
 
     const width = Math.max(container.clientWidth, 1);
     const height = Math.max(container.clientHeight, 1);
-    this.rig = createSceneRig(envMap, renderer.getPixelRatio(), renderer.capabilities.getMaxAnisotropy(), isSoftwareGl);
+    const reducedBudget = isSoftwareGl || isMobileGpu;
+    this.rig = createSceneRig(envMap, renderer.getPixelRatio(), renderer.capabilities.getMaxAnisotropy(), reducedBudget);
     this.rig.applyModeVisibility(this.mode);
     this.cam = createCameraController(renderer.domElement, width, height, callbacks.onUserInteract);
     this.cinema = createCinemaPipeline(renderer, this.rig.scene, this.cam.camera, isSoftwareGl, width, height);
@@ -125,6 +127,18 @@ export class OrtiumEngine {
     if (paused) this.loop.stop(); else { this.lastTickMs = performance.now(); this.loop.start(); }
   }
 
+  captureSnapshot(): RawSnapshotPayload | null {
+    if (this.disposed) return null;
+    this.cinema.render(this.elapsed);
+    const canvas = this.bundle.renderer.domElement;
+    return {
+      rawDataUrl: canvas.toDataURL('image/png'),
+      width: canvas.width,
+      height: canvas.height,
+      telemetry: this.cam.formatTelemetry(this.mode),
+    };
+  }
+
   resetCamera() {
     this.pendingSelection = null;
     this.selected = null;
@@ -136,28 +150,20 @@ export class OrtiumEngine {
 
   selectBody(body: PickedBody | null, fly = true, pulse = false) {
     if (!body) {
-      this.pendingSelection = null;
-      this.selected = null;
-      this.rig.resetFollow();
-      this.rig.syncHighlights(null);
-      this.labels.markDirty();
+      this.pendingSelection = null; this.selected = null;
+      this.rig.resetFollow(); this.rig.syncHighlights(null); this.labels.markDirty();
       return;
     }
-
     const focus = this.rig.resolveFocus(body, _targetPos);
     if (this.mode !== focus.targetMode) this.setMode(focus.targetMode, fly);
-
     this.selected = body;
-    this.rig.resetFollow();
-    this.rig.syncHighlights(body);
-    this.labels.markDirty();
+    this.rig.resetFollow(); this.rig.syncHighlights(body); this.labels.markDirty();
     if (!focus.found) {
       if (body.kind === 'vault-star') this.pendingSelection = { body, fly, pulse };
       return;
     }
     if (pulse && body.kind === 'vault-star') this.rig.triggerVaultPulse(body.id);
     if (!fly) return;
-
     if (focus.followPlanet) this.rig.armFollow(_targetPos);
     this.cam.flyTo(_targetPos, focus.offsetDistance);
   }
@@ -176,21 +182,16 @@ export class OrtiumEngine {
     this.autoExposure = THREE.MathUtils.damp(this.autoExposure, targetExp, 2.8, dt);
     this.cinema.setExposure(transGain * this.autoExposure);
     this.rig.updateLayers(
-      this.mode, this.selected, dt, this.elapsed,
-      this.bundle.renderer.getPixelRatio(),
-      this.cam.camera.position,
-      (pos, delta) => this.cam.followPosition(pos, delta),
+      this.mode, this.selected, dt, this.elapsed, this.bundle.renderer.getPixelRatio(),
+      this.cam.camera.position, (pos, delta) => this.cam.followPosition(pos, delta),
     );
     this.cam.update(dt);
     this.cinema.render(this.elapsed);
     this.labels.update({
       mode: this.mode, selected: this.selected, camera: this.cam.camera,
       width: this.container.clientWidth, height: this.container.clientHeight,
-      getSolarPosition: this.rig.getSolarPosition,
-      getMoonPosition: this.rig.getMoonPosition,
-      getCometPosition: this.rig.getCometPosition,
+      getSolarPosition: this.rig.getSolarPosition, getMoonPosition: this.rig.getMoonPosition, getCometPosition: this.rig.getCometPosition,
     });
-
     if (this.telemetryEl && nowMs - this.lastTelemetryMs >= 160) {
       this.lastTelemetryMs = nowMs;
       const next = this.cam.formatTelemetry(this.mode);
@@ -203,13 +204,8 @@ export class OrtiumEngine {
     this.disposed = true;
     this.loop.stop();
     this.resizeObserver.disconnect();
-    this.picker.dispose();
-    this.cam.dispose();
-    this.cinema.dispose();
-    this.labels.dispose();
-    this.rig.dispose();
-    this.bundle.disposeEnv();
-
+    this.picker.dispose(); this.cam.dispose(); this.cinema.dispose();
+    this.labels.dispose(); this.rig.dispose(); this.bundle.disposeEnv();
     const canvas = this.bundle.renderer.domElement;
     canvas.removeEventListener('webglcontextlost', this.onContextLost);
     canvas.removeEventListener('webglcontextrestored', this.onContextRestored);
