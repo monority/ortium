@@ -8,7 +8,7 @@ const SKY_DOME_VERT = /* glsl */ `
   }
 `;
 
-// 100% native-resolution mathematical obsidian sky: whisper-quiet J2000 Galactic ambient backing
+// Procedural J2000 Galactic sky dome backing behind the 40K 3D starfield
 // so the 40,000 razor-sharp 3D stars are the true visual hero (zero stretched 2D textures)
 const SKY_DOME_FRAG = /* glsl */ `
   varying vec3 vDir;

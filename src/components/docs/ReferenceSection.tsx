@@ -23,11 +23,11 @@ const ARCHITECTURE_LAYERS = [
   },
   {
     layer: 'src/ui/*',
-    role: 'Authentic Monority UI primitives — Button, Surface, Dialog, SegmentedTabs, CodeBlock, Kbd, TokenSwatch.',
+    role: 'Reusable Monority UI primitives — Button, Surface, Dialog, SegmentedTabs, CodeBlock, Kbd, TokenSwatch.',
   },
   {
     layer: 'src/components/ortium/*',
-    role: 'Thin HUD layer consuming Monority primitives with zero raw buttons or inline color hex overrides.',
+    role: 'Viewport HUD, inspectors, search, sharing modal, and navigation built on Monority UI primitives.',
   },
   {
     layer: 'server/*',
@@ -120,8 +120,8 @@ export function ReferenceSection() {
           Module Boundaries
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--mr-text-secondary)]">
-          Every active source file in the repository is scoped to a single responsibility under 220
-          lines for fast comprehension and predictable refactoring.
+          Rendering, astronomical data, UI primitives, and server routes are kept strictly separated
+          so each layer stays small and independent.
         </p>
 
         <div className="mt-5 grid gap-3">

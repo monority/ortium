@@ -4,7 +4,7 @@
 
 # ORTIUM
 
-**An interactive 3D celestial observatory, live Solar System, and shared star vault.**
+**An interactive 3D celestial observatory, Solar System, and shared star vault.**
 
 ![WebGL](https://img.shields.io/badge/3D-Three.js-0f172a?style=flat-square)
 ![React](https://img.shields.io/badge/React-19-0f172a?style=flat-square)
@@ -16,45 +16,45 @@
 
 ---
 
-ORTIUM invites you into a calm, distraction-free universe built in pure 3D. Drift through a real J2000 night sky illuminated by 40,000 stars, fly around luminous nebulae and galaxies from every angle, track planets and moons across the Solar System, or leave one quiet star of your own inside a shared community constellation.
+ORTIUM is a 3D celestial observatory running directly in the browser. Move freely through a J2000 night sky of 40,000 stars, orbit nebulae, galaxies, and Sagittarius A\* in full 3D, follow live planetary orbits across the Solar System, or place one star per day in a shared community constellation.
 
 ---
 
 ## Features
 
-- **100% 3D Night Sky Observatory** — Explore a J2000 celestial sphere surrounded by a 40,000-star Milky Way river, 39 cataloged bright stars, and 8 constellations with true blackbody spectral colors and close-up animated stellar surfaces.
-- **Sculpted Deep-Sky Wonders** — Orbit M31 Andromeda, the Orion Nebula (M42), the Pleiades (M45), the Crab Nebula (M1), the Ring Nebula (M57), Hercules (M13), and the supermassive black hole Sagittarius A\* in full three dimensions, with Optical, JWST Infrared, and H-α observation filters.
-- **Living Solar System** — Travel around Sol, all 9 worlds (including Pluto & Charon), 10 selectable moons, 1P/Halley with dynamic solar tails, the Asteroid Belt, and the Kuiper Belt, complete with live orbital motion, adjustable time speed, and lunar eclipses.
-- **Community Star Vault** — Ignite one star per day with a short title, a personal fragment, and your choice of spectral class, resonate with stars left by other visitors, and watch the shared spiral constellation evolve over time.
-- **Guided Cosmic Tour & Spatial Sound** — Launch an automated cinematic journey across notable objects, toggle subtle generative space ambience, switch to Zen mode (`H`) to hide all interface chrome, or copy a direct shareable deep link to any body.
-- **Calm Monority OLED Design** — Built for dark-room clarity with whisper-quiet typography, coordinate search (`/`), smooth keyboard controls, and an integrated interactive guide right inside the app.
+- **3D Night Sky Observatory** — J2000 celestial sphere with a 40,000-star Milky Way band, 39 cataloged bright stars, and 8 constellations with blackbody spectral colors and close-up animated stellar surfaces.
+- **Deep-Sky Objects in 3D** — Orbit M31 Andromeda, the Orion Nebula (M42), the Pleiades (M45), the Crab Nebula (M1), the Ring Nebula (M57), Hercules (M13), and Sagittarius A\* from any angle, with Optical, JWST Infrared, and H-α filters.
+- **Live Solar System** — Explore Sol, all 9 worlds (including Pluto & Charon), 10 selectable moons, 1P/Halley with solar-aligned tails, the Asteroid Belt, and the Kuiper Belt with real-time orbital motion, time speed controls, and lunar eclipses.
+- **Community Star Vault** — Ignite one star per day with a title, a short note, and a spectral class, send resonance ripples to other stars, and browse the shared spiral constellation.
+- **Cosmic Tour, Audio & Sharing** — Launch a guided tour across notable bodies, enable optional Web Audio space ambience, press `H` for Zen mode (zero UI), search any coordinate with `/`, or copy a direct link to any star or planet.
+- **Monority OLED Interface** — High-contrast dark interface with keyboard shortcuts and a built-in guide directly inside the app.
 
 ---
 
-## Three Celestial Realms
+## Realms
 
-| Realm | Experience | Highlights |
+| Realm | Focus | Highlights |
 | --- | --- | --- |
-| **Observatory** | Deep-sky exploration | 40,000-star Galactic River, 39 catalog stars, 8 constellations, 3D Andromeda & Messier nebulae, Sagittarius A\*, Optical / JWST IR / H-α filters |
-| **Solar System** | Planetary navigation | Sol, 9 worlds, 10 pickable moons, 1P/Halley comet, live J2000 orbital motion, Earth clouds & night lights, lunar eclipse shadows |
-| **Community Vault** | Shared constellation | Ignite 1 star per UTC day, spectral class selection, interactive resonance ripples, Cosmic Tour, direct coordinate sharing |
+| **Observatory** | Deep-sky exploration | 40,000-star Galactic band, 39 catalog stars, 8 constellations, 3D Andromeda & Messier objects, Sagittarius A\*, Optical / JWST IR / H-α filters |
+| **Solar System** | Planetary orbits | Sol, 9 worlds, 10 selectable moons, 1P/Halley comet, live J2000 motion, Earth clouds & night lights, lunar eclipse shadows |
+| **Community Vault** | Shared constellation | 1 star per UTC day, spectral class picker, resonance ripples, Cosmic Tour, direct link sharing |
 
 ---
 
-## Privacy & Session Design
+## Privacy & Sessions
 
-- **No Accounts or Tracking** — Explore freely and ignite stars without creating an account, sharing an email address, or dealing with third-party analytics.
-- **Signed Observer Sessions** — Daily star limits and author deletion rights are verified through a single signed `HttpOnly` session cookie.
-- **Calm Community Safeguards** — Built-in content validation, cooldown rate limiting, and community reporting keep the Vault welcoming and uncluttered.
+- **No Accounts** — Browse everything and ignite stars without signing up or giving an email address.
+- **Signed Session Cookie** — Daily star limits and author deletion rights are handled with a single signed `HttpOnly` cookie.
+- **Moderation & Rate Limiting** — Server-side validation, action cooldowns, and community reporting keep the Vault clean.
 
 ---
 
 ## Tech Stack
 
-- **3D Engine:** Three.js with custom GLSL shaders and HDR bloom
+- **3D Engine:** Three.js, custom GLSL shaders, HDR bloom
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS 4, Monority UI
-- **Audio:** Procedural Web Audio API spatial ambience and harmonic resonance chimes
-- **Backend:** Express REST API with atomic file-backed Vault persistence
+- **Audio:** Web Audio API ambient synth and resonance chimes
+- **Backend:** Express REST API with file-backed Vault storage
 
 ---
 

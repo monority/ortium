@@ -33,10 +33,10 @@ export function OverviewSection({
           ORTIUM Celestial Observatory
         </h1>
         <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[var(--mr-text-secondary)]">
-          An interactive WebGL observatory built with the architectural discipline of{' '}
-          <span className="text-[var(--mr-text-primary)]">Monority UI</span>. No visual noise,
-          no decorative HUD chrome — only magnitude-calibrated starlight, photorealistic
-          planetary optics, and a shared constellation vault where visitors leave one star per day.
+          An interactive WebGL observatory built with{' '}
+          <span className="text-[var(--mr-text-primary)]">Monority UI</span> — pairing
+          magnitude-calibrated starlight and 3D planetary optics with a shared constellation vault
+          where visitors can leave one star per day.
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-2.5">

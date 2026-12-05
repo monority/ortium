@@ -1,15 +1,15 @@
 import * as THREE from 'three';
 import type { PlanetKey } from '../../data/celestialCatalog';
 
-import earthUrl from '../../assets/images/earth_albedo_map_1796379330881.webp';
-import jupiterUrl from '../../assets/images/jupiter_albedo_map_1796379332565.webp';
-import marsUrl from '../../assets/images/mars_clean_map_1796379352487.webp';
-import mercuryUrl from '../../assets/images/mercury_albedo_map_1796379354024.webp';
-import moonUrl from '../../assets/images/moon_albedo_map_1796379355967.webp';
-import neptuneUrl from '../../assets/images/neptune_albedo_map_1796379355298.webp';
-import saturnUrl from '../../assets/images/saturn_albedo_map_1796379333744.webp';
-import uranusUrl from '../../assets/images/uranus_albedo_map_1796379355031.webp';
-import venusUrl from '../../assets/images/venus_albedo_map_1796379355733.webp';
+import earthUrl from '../../assets/images/earth.webp';
+import jupiterUrl from '../../assets/images/jupiter.webp';
+import marsUrl from '../../assets/images/mars.webp';
+import mercuryUrl from '../../assets/images/mercury.webp';
+import moonUrl from '../../assets/images/moon.webp';
+import neptuneUrl from '../../assets/images/neptune.webp';
+import saturnUrl from '../../assets/images/saturn.webp';
+import uranusUrl from '../../assets/images/uranus.webp';
+import venusUrl from '../../assets/images/venus.webp';
 
 const PLANET_URLS: Partial<Record<PlanetKey | 'moon', string>> = {
   mercury: mercuryUrl,
