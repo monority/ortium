@@ -58,56 +58,6 @@ ORTIUM invites you into a calm, distraction-free universe built in pure 3D. Drif
 
 ---
 
-## Getting Started
-
-### Prerequisites
-
-- **Node.js 20+**
-
-### Installation & Development
-
-```bash
-# Install dependencies
-npm install
-
-# Start the development server (http://localhost:3000)
-npm run dev
-```
-
-### Build & Verification
-
-```bash
-# TypeScript typecheck
-npm run lint
-
-# Production bundle
-npm run build
-
-# Run the production server
-npm start
-```
-
----
-
-## Project Structure
-
-```text
-.
-├── resources/          # App logo & brand assets
-├── public/             # Static favicon & public icon assets
-├── server/             # Vault REST API, signed sessions, moderation & persistence
-├── src/
-│   ├── engine/         # Pure 3D observatory engine, celestial builders, shaders & audio
-│   ├── data/           # Astronomical catalogs, J2000 ephemeris & built-in docs content
-│   ├── components/     # 3D stage, navigation, inspectors, search, sharing & Docs view
-│   ├── ui/             # Monority UI OLED primitives
-│   ├── hooks/          # Viewport controls, shortcuts, Cosmic Tour, audio & Vault state
-│   └── styles/         # Monority tokens and interface stylesheets
-└── server.ts           # Express + Vite application entry point
-```
-
----
-
 ## License
 
 **Copyright © 2026 Monority. All Rights Reserved.**
