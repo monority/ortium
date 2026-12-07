@@ -33,7 +33,7 @@ export const SPACECRAFT_CATALOG: SpacecraftSpec[] = [
     spanMeters: '109 m truss span',
     diameterKm: 0.109,
     parentPlanet: 'earth',
-    focusDistance: 3.1,
+    focusDistance: 2.5,
     summary: 'Modular pressurized habitat and solar truss completing 15.5 orbits around Earth every day.',
   },
   {
@@ -49,7 +49,7 @@ export const SPACECRAFT_CATALOG: SpacecraftSpec[] = [
     spanMeters: '21.2 m sunshield',
     diameterKm: 0.0212,
     parentPlanet: 'earth',
-    focusDistance: 3.4,
+    focusDistance: 2.7,
     summary: '6.5-meter gold-coated beryllium segmented mirror shielded by five Kapton thermal layers at L2.',
   },
   {
@@ -64,7 +64,7 @@ export const SPACECRAFT_CATALOG: SpacecraftSpec[] = [
     velocityLabel: '17.0 km/s',
     spanMeters: '13 m magnetometer boom',
     diameterKm: 0.013,
-    focusDistance: 3.6,
+    focusDistance: 2.9,
     summary: 'Farthest human-made object from Earth, carrying the Golden Record beyond the heliopause.',
   },
 ];

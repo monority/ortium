@@ -38,7 +38,7 @@ export function buildSolarSystemLayer(
   const asteroidBelt = createAsteroidBelt(isSoftwareGl);
   const kuiperBelt = createKuiperBelt();
   const halley = createHalleyComet(proxyGeo, proxyMat);
-  const spacecraftFleet = createSpacecraftFleet(proxyGeo, proxyMat);
+  const spacecraftFleet = createSpacecraftFleet(proxyGeo, proxyMat, maxAnisotropy);
   group.add(sol.group, asteroidBelt.group, kuiperBelt.group, halley.group, halley.orbitLine, spacecraftFleet.group);
 
   const pickProxies: THREE.Mesh[] = [sol.proxy, halley.proxy, ...spacecraftFleet.pickProxies];

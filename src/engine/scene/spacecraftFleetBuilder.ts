@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { SPACECRAFT_CATALOG, type PlanetKey, type SpacecraftKey } from '../../data/celestialCatalog';
+import { createSpacecraftTexturePack } from '../textures/spacecraftTextures';
 import type { PickedBody } from '../types';
 import { buildIssModel, buildJwstModel, buildVoyagerModel, type SculptedSpacecraft } from './spacecraftModels';
 
 const _earthPos = new THREE.Vector3();
 const _radialOut = new THREE.Vector3();
+const _solDir = new THREE.Vector3();
 const _solOrigin = new THREE.Vector3(0, 0, 0);
 
 export interface SpacecraftFleetRuntime {
@@ -53,12 +55,14 @@ function createEscapeTrail(): THREE.Line {
 export function createSpacecraftFleet(
   proxyGeo: THREE.SphereGeometry,
   proxyMat: THREE.MeshBasicMaterial,
+  maxAnisotropy: number,
 ): SpacecraftFleetRuntime {
   const group = new THREE.Group();
+  const texturePack = createSpacecraftTexturePack(maxAnisotropy);
   const models: Record<SpacecraftKey, SculptedSpacecraft> = {
-    iss: buildIssModel(),
-    jwst: buildJwstModel(),
-    'voyager-1': buildVoyagerModel(),
+    iss: buildIssModel(texturePack),
+    jwst: buildJwstModel(texturePack),
+    'voyager-1': buildVoyagerModel(texturePack),
   };
 
   const pivots: Record<SpacecraftKey, THREE.Group> = {
@@ -121,6 +125,9 @@ export function createSpacecraftFleet(
         _earthPos.z + lz,
       );
       pivots.iss.lookAt(_earthPos);
+      pivots.iss.updateWorldMatrix(true, false);
+      _solDir.copy(pivots.iss.position).negate().normalize();
+      models.iss.update?.(elapsed, _solDir);
 
       // JWST sits outward along the Sun-Earth L2 vector with gentle halo oscillation
       _radialOut.copy(_earthPos).normalize();
@@ -157,6 +164,7 @@ export function createSpacecraftFleet(
     update: syncPositions,
     dispose() {
       for (const m of Object.values(models)) m.dispose();
+      texturePack.dispose();
       issOrbitRing.geometry.dispose();
       (issOrbitRing.material as THREE.Material).dispose();
       voyagerTrail.geometry.dispose();
