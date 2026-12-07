@@ -81,7 +81,7 @@ export function BottomControlDock(props: BottomControlDockProps) {
   return (
     <>
       {props.selected && (
-        <aside className="mr-animate-in fixed bottom-[76px] left-3 right-3 z-30 sm:bottom-20 sm:left-5 sm:right-auto sm:w-[320px]">
+        <aside className="mr-animate-in fixed bottom-[76px] left-3 right-3 z-30 max-h-[calc(100dvh-156px)] overflow-y-auto sm:bottom-20 sm:left-5 sm:right-auto sm:w-[356px]">
           <InspectorStrip
             selected={props.selected}
             vaultStars={props.vaultStars}

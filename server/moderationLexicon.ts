@@ -1,0 +1,73 @@
+export const BLOCKED_PHRASES: readonly string[] = [
+  'kill yourself',
+  'go die',
+  'va te tuer',
+  'va crever',
+  'suicide toi',
+  'suicides toi',
+  'fils de pute',
+  'va te faire foutre',
+  'va te faire enculer',
+  'va te faire encule',
+  'ta gueule',
+  'ferme ta gueule',
+  'nique ta mere',
+  'nique ta race',
+  'sale race',
+  'sale arabe',
+  'sale juif',
+  'sale noir',
+  'sale blanc',
+  'sale chinois',
+  'sale pd',
+  'trou du cul',
+  'sous merde',
+  'heil hitler',
+  'sieg heil',
+];
+
+export const BLOCKED_WORDS: readonly string[] = [
+  // English profanity, slurs & explicit spam
+  'fuck', 'fucker', 'fuckers', 'fucking', 'fucked', 'motherfucker', 'stfu',
+  'shit', 'shitty', 'bullshit', 'bitch', 'bitches', 'asshole', 'assholes',
+  'dick', 'dicks', 'cock', 'cocks', 'pussy', 'cunt', 'cunts', 'whore', 'whores',
+  'slut', 'sluts', 'bastard', 'bastards', 'fag', 'fags', 'faggot', 'faggots',
+  'tranny', 'nigger', 'niggers', 'nigga', 'niggas', 'kike', 'kikes',
+  'chink', 'chinks', 'spic', 'spics', 'wetback', 'retard', 'retards', 'retarded',
+  'kys', 'rape', 'rapist', 'pedophile', 'pedo', 'porn', 'porno', 'pornhub',
+  'onlyfans', 'hentai', 'xxx', 'nazi', 'nazis', 'hitler',
+  // French profanity, insults & slurs
+  'putain', 'putains', 'pute', 'putes', 'merde', 'merdes',
+  'connard', 'connards', 'connasse', 'connasses', 'salope', 'salopes',
+  'encule', 'encules', 'enculee', 'enculees', 'enculer',
+  'nique', 'niquer', 'niques', 'ntm', 'fdp', 'vtff',
+  'batard', 'batards', 'batarde', 'petasse', 'petasses', 'pouffiasse', 'pouffiasses',
+  'branleur', 'branleurs', 'branleuse', 'bite', 'bites', 'couille', 'couilles',
+  'chatte', 'chattes', 'trouduc', 'bordel', 'chier', 'chiant', 'chiante',
+  'con', 'conne', 'cons', 'connes', 'abruti', 'abrutie', 'debile', 'debiles',
+  'ordure', 'crevard', 'crevarde', 'bouffon', 'bouffonne',
+  'pd', 'pds', 'pede', 'pedes', 'pedale', 'tapette', 'tapettes',
+  'gouine', 'gouines', 'travelo',
+  'negre', 'negres', 'negro', 'negros', 'bougnoule', 'bougnoules',
+  'youpin', 'youpins', 'bamboula', 'bamboulas', 'bicot', 'bicots',
+  'niakoue', 'chintok', 'feuj', 'viol', 'violeur', 'violeurs',
+];
+
+export const SPACED_EVASION_TOKENS: readonly string[] = [
+  'fuck', 'shit', 'bitch', 'cunt', 'nigger', 'nigga', 'faggot', 'kys',
+  'pute', 'putain', 'merde', 'connard', 'salope', 'encule', 'nique',
+  'fdp', 'ntm', 'nazi', 'hitler',
+];
+
+export const MASKED_ABUSE_PATTERNS: readonly RegExp[] = [
+  /\bf[*_•]+ck(?:er|ing|ed)?\b/i,
+  /\bsh[*_•]+t\b/i,
+  /\bb[*_•]+tch(?:es)?\b/i,
+  /\bc[*_•]+nt\b/i,
+  /\bn[*_•]+gg(?:er|a)s?\b/i,
+  /\bp[*_•]+t(?:e|ain)s?\b/i,
+  /\bc[*_•]+nn(?:ard|asse)s?\b/i,
+  /\bs[*_•]+lopes?\b/i,
+  /\bm[*_•]+rdes?\b/i,
+  /\bencul[*_•]+\b/i,
+];

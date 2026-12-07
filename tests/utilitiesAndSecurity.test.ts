@@ -16,7 +16,7 @@ import { MODALS_FR } from '../src/i18n/dictionaries/modalsFr.ts';
 import { translateVaultError } from '../src/i18n/vaultErrorTranslator.ts';
 import { buildSearchIndex, filterSearchEntries } from '../src/utils/searchIndex.ts';
 import { resolveShareDetails } from '../src/utils/shareDetails.ts';
-import { formatUtcCountdown } from '../src/utils/timeFormat.ts';
+import { formatOriginRegion, formatStarTimestamp, formatUtcCountdown } from '../src/utils/timeFormat.ts';
 
 const SAMPLE_VAULT_STARS: VaultStarDTO[] = [
   {
@@ -31,7 +31,7 @@ const SAMPLE_VAULT_STARS: VaultStarDTO[] = [
     lastVisitedAt: '2026-12-07T00:00:00.000Z',
     visitCount: 5,
     luminosity: 0.72,
-    isSeed: false,
+    originRegion: 'FR',
     isMine: true,
   },
 ];
@@ -69,8 +69,36 @@ describe('Moderation & Burst Rate Limiting', () => {
     assert.equal(discordSpam.ok, false);
     if (!discordSpam.ok) assert.equal(discordSpam.code, 'LINKS_NOT_ALLOWED');
 
-    const safeFrench = validateVaultSubmission('Constellation', 'Une constellation tranquille au-dessus de la campagne.', 8);
-    assert.equal(safeFrench.ok, true);
+    // Evasion resistance: repeated letters, spaced-out letters, asterisk masking, common FR/EN vulgarity
+    const evasionSamples = [
+      'fuuuuuck this sky',
+      'puuuuute de nuit',
+      'p u t e ici',
+      'f u c k off',
+      'f*ck le ciel',
+      'p*tain sérieux',
+      'grosse merde',
+      'ta gueule merci',
+      'sale nazi dehors',
+      'm0therfucker',
+    ];
+    for (const sample of evasionSamples) {
+      const res = validateVaultSubmission('Test', sample, 8);
+      assert.equal(res.ok, false, `Expected moderation to block: ${sample}`);
+      if (!res.ok) assert.equal(res.code, 'MODERATION_BLOCKED');
+    }
+
+    // Zero false positives on astronomy & everyday French/English vocabulary
+    const safeSamples = [
+      'Une constellation tranquille au-dessus de la campagne.',
+      'Orbite elliptique de Cassiopée et reflet violet sur Uranus.',
+      'Habiter une seconde sous les étoiles avec un cockpit silencieux.',
+      'Classique observation de Titan au télescope.',
+    ];
+    for (const safe of safeSamples) {
+      const res = validateVaultSubmission('Constellation', safe, 9);
+      assert.equal(res.ok, true, `Expected moderation to allow: ${safe}`);
+    }
   });
 
   it('enforces sliding burst limits and resets cleanly after window', () => {
@@ -96,6 +124,13 @@ describe('Pure Utilities & Bilingual Localization', () => {
     assert.equal(formatUtcCountdown('2026-12-08T00:00:00.000Z', now), '02h 45m');
     assert.equal(formatUtcCountdown('2026-12-07T20:00:00.000Z', now), '00h 00m');
     assert.equal(formatUtcCountdown('not-a-date', now), '00h 00m');
+    assert.equal(formatOriginRegion('FR', 'fr'), 'France');
+    assert.equal(formatOriginRegion('JP', 'fr'), 'Japon');
+    assert.equal(formatOriginRegion('JP', 'en'), 'Japan');
+    assert.equal(formatOriginRegion('Americas', 'fr'), 'Amériques');
+    assert.equal(formatOriginRegion(null, 'fr'), null);
+    assert.ok(formatStarTimestamp('2026-12-07T14:30:00.000Z', 'fr').length > 4);
+    assert.equal(formatStarTimestamp('invalid', 'fr'), '');
   });
 
   it('matches accent-insensitive French and English queries in search index', () => {

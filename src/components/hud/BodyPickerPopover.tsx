@@ -72,7 +72,7 @@ export function BodyPickerPopover({ mode, selected, vaultStars, onSelect }: Body
   const halley = localizeComet(HALLEY_COMET, locale);
 
   return (
-    <Surface elevation="raised" className="mr-animate-in w-[280px] overflow-hidden">
+    <Surface elevation="raised" className="mr-animate-in w-[min(304px,calc(100vw-1.5rem))] overflow-hidden">
       <div className="border-b border-[var(--mr-border-subtle)] px-3 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--mr-text-tertiary)]">
         {headers[mode]}
       </div>

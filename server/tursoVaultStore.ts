@@ -1,6 +1,5 @@
 import { createClient, type Client, type Row } from '@libsql/client';
 import crypto from 'crypto';
-import { createSeedStars } from './seedStars.ts';
 import {
   AUTO_HIDE_REPORTS,
   getUtcDateKey,
@@ -24,9 +23,9 @@ const SCHEMA_STATEMENTS = [
     x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL,
     created_at TEXT NOT NULL, last_visited_at TEXT NOT NULL,
     visit_count INTEGER NOT NULL DEFAULT 1 CHECK (visit_count >= 1),
+    origin_region TEXT DEFAULT NULL CHECK (origin_region IS NULL OR length(origin_region) <= 24),
     author_hash TEXT NOT NULL,
-    hidden INTEGER NOT NULL DEFAULT 0 CHECK (hidden IN (0,1)),
-    is_seed INTEGER NOT NULL DEFAULT 0 CHECK (is_seed IN (0,1))
+    hidden INTEGER NOT NULL DEFAULT 0 CHECK (hidden IN (0,1))
   )`,
   'CREATE INDEX IF NOT EXISTS idx_vault_stars_visible ON vault_stars (hidden, created_at DESC)',
   `CREATE TABLE IF NOT EXISTS vault_star_reports (
@@ -52,10 +51,10 @@ function rowToStar(row: Row): StoredVaultStar {
     createdAt: String(row.created_at),
     lastVisitedAt: String(row.last_visited_at),
     visitCount: Number(row.visit_count),
+    originRegion: row.origin_region ? String(row.origin_region) : null,
     authorHash: String(row.author_hash),
     reportHashes: [],
     hidden: Number(row.hidden) === 1,
-    isSeed: Number(row.is_seed) === 1,
   };
 }
 
@@ -81,18 +80,13 @@ export class TursoVaultStore implements IVaultStore {
 
   private async bootstrap(): Promise<void> {
     await this.client.batch(SCHEMA_STATEMENTS.map((sql) => ({ sql, args: [] })), 'write');
-    const countRes = await this.client.execute('SELECT COUNT(*) AS cnt FROM vault_stars');
-    if (Number(countRes.rows[0]?.cnt ?? 0) === 0) {
-      const seeds = createSeedStars();
-      await this.client.batch(
-        seeds.map((s) => ({
-          sql: `INSERT OR IGNORE INTO vault_stars
-            (id, title, message, spectral_class, x, y, z, created_at, last_visited_at, visit_count, author_hash, hidden, is_seed)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 1)`,
-          args: [s.id, s.title, s.message, s.spectralClass, s.x, s.y, s.z, s.createdAt, s.lastVisitedAt, s.visitCount, s.authorHash],
-        })),
-        'write',
-      );
+    const info = await this.client.execute('PRAGMA table_info(vault_stars)');
+    const cols = new Set(info.rows.map((r) => String(r.name)));
+    if (!cols.has('origin_region')) {
+      await this.client.execute('ALTER TABLE vault_stars ADD COLUMN origin_region TEXT DEFAULT NULL');
+    }
+    if (cols.has('is_seed')) {
+      await this.client.execute('DELETE FROM vault_stars WHERE is_seed = 1');
     }
   }
 
@@ -114,7 +108,7 @@ export class TursoVaultStore implements IVaultStore {
       visible = [...this.listCache.stars];
     } else {
       const res = await this.client.execute({
-        sql: 'SELECT * FROM vault_stars WHERE hidden = 0 ORDER BY is_seed ASC, created_at DESC LIMIT ?',
+        sql: 'SELECT * FROM vault_stars WHERE hidden = 0 ORDER BY created_at DESC LIMIT ?',
         args: [MAX_VISIBLE_STARS],
       });
       const fetched = res.rows.map(rowToStar);
@@ -140,7 +134,8 @@ export class TursoVaultStore implements IVaultStore {
       id: `star-${crypto.randomBytes(5).toString('hex')}`,
       title: params.title, message: params.message, spectralClass: params.spectralClass,
       x: pos.x, y: pos.y, z: pos.z, createdAt: nowIso, lastVisitedAt: nowIso,
-      visitCount: 1, authorHash: params.observerHash, reportHashes: [], hidden: false, isSeed: false,
+      visitCount: 1, originRegion: params.originRegion ?? null,
+      authorHash: params.observerHash, reportHashes: [], hidden: false,
     };
     const tx = await this.client.transaction('write');
     try {
@@ -154,9 +149,9 @@ export class TursoVaultStore implements IVaultStore {
       }
       await tx.execute({
         sql: `INSERT INTO vault_stars
-          (id, title, message, spectral_class, x, y, z, created_at, last_visited_at, visit_count, author_hash, hidden, is_seed)
-          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 0, 0)`,
-        args: [star.id, star.title, star.message, star.spectralClass, star.x, star.y, star.z, star.createdAt, star.lastVisitedAt, star.authorHash],
+          (id, title, message, spectral_class, x, y, z, created_at, last_visited_at, visit_count, origin_region, author_hash, hidden)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, 0)`,
+        args: [star.id, star.title, star.message, star.spectralClass, star.x, star.y, star.z, star.createdAt, star.lastVisitedAt, star.originRegion ?? null, star.authorHash],
       });
       await tx.execute({ sql: 'INSERT INTO vault_daily_claims (observer_hash, utc_date, star_id) VALUES (?, ?, ?)', args: [params.observerHash, todayKey, star.id] });
       await tx.execute({ sql: 'DELETE FROM vault_daily_claims WHERE utc_date < ?', args: [todayKey] });
@@ -182,12 +177,11 @@ export class TursoVaultStore implements IVaultStore {
 
   async report(id: string, reporterHash: string): Promise<{ found: boolean; hidden: boolean }> {
     await this.ensureReady();
-    const foundRes = await this.client.execute({ sql: 'SELECT is_seed FROM vault_stars WHERE id = ? AND hidden = 0 LIMIT 1', args: [id] });
+    const foundRes = await this.client.execute({ sql: 'SELECT id FROM vault_stars WHERE id = ? AND hidden = 0 LIMIT 1', args: [id] });
     if (!foundRes.rows[0]) return { found: false, hidden: false };
-    const isSeed = Number(foundRes.rows[0].is_seed) === 1;
     await this.client.execute({ sql: 'INSERT OR IGNORE INTO vault_star_reports (star_id, reporter_hash, created_at) VALUES (?, ?, ?)', args: [id, reporterHash, new Date().toISOString()] });
     const countRes = await this.client.execute({ sql: 'SELECT COUNT(*) AS cnt FROM vault_star_reports WHERE star_id = ?', args: [id] });
-    const shouldHide = !isSeed && Number(countRes.rows[0]?.cnt ?? 0) >= AUTO_HIDE_REPORTS;
+    const shouldHide = Number(countRes.rows[0]?.cnt ?? 0) >= AUTO_HIDE_REPORTS;
     if (shouldHide) {
       await this.client.execute({ sql: 'UPDATE vault_stars SET hidden = 1 WHERE id = ?', args: [id] });
       this.listCache = null;
@@ -197,9 +191,9 @@ export class TursoVaultStore implements IVaultStore {
 
   async deleteOwnStar(id: string, observerHash: string): Promise<'deleted' | 'forbidden' | 'not_found'> {
     await this.ensureReady();
-    const res = await this.client.execute({ sql: 'SELECT author_hash, is_seed FROM vault_stars WHERE id = ? LIMIT 1', args: [id] });
+    const res = await this.client.execute({ sql: 'SELECT author_hash FROM vault_stars WHERE id = ? LIMIT 1', args: [id] });
     if (!res.rows[0]) return 'not_found';
-    if (Number(res.rows[0].is_seed) === 1 || String(res.rows[0].author_hash) !== observerHash) return 'forbidden';
+    if (String(res.rows[0].author_hash) !== observerHash) return 'forbidden';
     await this.client.batch([
       { sql: 'DELETE FROM vault_star_reports WHERE star_id = ?', args: [id] },
       { sql: 'UPDATE vault_daily_claims SET star_id = NULL WHERE star_id = ?', args: [id] },

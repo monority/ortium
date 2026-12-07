@@ -30,7 +30,7 @@ export function toPublicStar(
     lastVisitedAt: star.lastVisitedAt,
     visitCount: star.visitCount,
     luminosity: computeLuminosity(star.lastVisitedAt, star.visitCount, nowMs),
+    originRegion: star.originRegion ?? null,
     isMine: Boolean(star.authorHash && star.authorHash === observerHash),
-    isSeed: star.isSeed,
   };
 }

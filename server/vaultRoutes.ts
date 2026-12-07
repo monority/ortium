@@ -2,6 +2,7 @@ import express from 'express';
 import { toPublicStar } from './luminosity.ts';
 import { validateVaultSubmission } from './moderation.ts';
 import { requireCsrfCheck, resolveOrIssueObserverHash } from './observerCookie.ts';
+import { resolveCoarseOriginRegion } from './originRegion.ts';
 import { checkBurstLimit, checkCooldown } from './rateLimit.ts';
 import { getNextUtcMidnightIso, type IVaultStore } from './storeTypes.ts';
 import { VALID_SPECTRAL_KEYS, type SpectralKey } from './types.ts';
@@ -94,11 +95,14 @@ export function createVaultRouter(store: IVaultStore): express.Router {
     const rawSpectral = String(req.body?.spectralClass || 'G').toUpperCase() as SpectralKey;
     const spectralClass: SpectralKey = VALID_SPECTRAL_KEYS.includes(rawSpectral) ? rawSpectral : 'G';
 
+    const originRegion = resolveCoarseOriginRegion(req, req.body?.coarseRegion);
+
     const created = await store.createStar({
       title: validation.title,
       message: validation.message,
       spectralClass,
       observerHash,
+      originRegion,
     });
 
     if (created.quotaReached || !created.star) {

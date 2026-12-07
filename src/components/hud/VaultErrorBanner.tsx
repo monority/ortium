@@ -15,10 +15,10 @@ export function VaultErrorBanner({ message, retrying, onRetry }: VaultErrorBanne
     <div className="pointer-events-none fixed inset-x-0 top-[76px] z-20 flex justify-center px-4">
       <Surface
         elevation="raised"
-        className="mr-animate-in pointer-events-auto flex items-center gap-3 border-[var(--mr-danger-border)] bg-[var(--mr-danger-soft)] px-3.5 py-2"
+        className="mr-animate-in pointer-events-auto flex max-w-[calc(100vw-2rem)] flex-wrap items-center gap-3 border-[oklch(0.45_0.14_24)] bg-[var(--mr-danger-subtle)] px-3.5 py-2"
       >
         <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[var(--mr-danger-text)]" />
-        <div className="text-[12px] text-[var(--mr-text-primary)]">
+        <div className="min-w-0 flex-1 text-[12px] leading-snug text-[var(--mr-text-primary)]">
           <span className="font-medium">{ui.stage.vaultUnavailable}</span>
           <span className="mx-1.5 text-[var(--mr-text-disabled)]">·</span>
           <span className="text-[var(--mr-text-secondary)]">{message}</span>

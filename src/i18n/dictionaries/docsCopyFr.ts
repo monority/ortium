@@ -73,7 +73,7 @@ export const DOCS_COPY_FR: DocsCopy = {
     kicker: 'Référence · API & Contrôles',
     title: 'API, Raccourcis & Architecture',
     intro: 'Endpoints REST du Sanctuaire, raccourcis clavier et découpage modulaire.',
-    apiNote: 'Toutes les requêtes d’écriture vérifient l’en-tête X-Requested-With et la même origine.',
+    apiNote: 'Cookie technique HttpOnly strictement nécessaire (quota journalier anti-spam), aucun traceur publicitaire ou analytique, origine limitée au pays sans stockage d’IP.',
     shortcutsHeading: 'Clavier & Caméra',
     architectureHeading: 'Frontières modulaires',
     architectureBody: 'Un rangement strict par domaines garde chaque fichier clair, cohérent et sous 220 lignes.',
@@ -81,7 +81,7 @@ export const DOCS_COPY_FR: DocsCopy = {
       { title: 'Maths astronomiques pures', body: 'Équation de Kepler, éphémérides J2000 et projection sphérique AD/Déc isolées sans aucune dépendance React ou WebGL.' },
       { title: 'Univers 3D séparés', body: 'Modules dédiés pour l’Observatoire, le Système Solaire, la flotte de sondes et le Sanctuaire, orchestrés par SceneRig.' },
       { title: 'Interface & i18n typé', body: 'HUD, inspecteurs, modales et Guide séparés proprement et alimentés par des dictionnaires FR/EN vérifiés à la compilation.' },
-      { title: 'Serveur Sanctuaire autonome', body: 'API Express avec cookies signés HttpOnly, quotas quotidiens, modération serveur et sauvegarde JSON atomique.' },
+      { title: 'Serveur Sanctuaire & Turso', body: 'API Express avec cookie signé HttpOnly, quotas quotidiens, modération FR/EN et persistance Turso (libSQL) avec secours JSON local.' },
     ],
   },
 };

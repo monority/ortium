@@ -138,9 +138,10 @@ export function IgniteStarModal({
                   key={key}
                   selected={spectralClass === key}
                   onClick={() => setSpectralClass(key)}
+                  className="px-1.5 py-2"
                 >
                   <SpectralDot spectral={key} />
-                  <span className="font-mono text-[11px] font-semibold">
+                  <span className="whitespace-nowrap font-mono text-[11px] font-semibold">
                     {`${copy.classShort} ${key}`}
                   </span>
                 </ChoiceTile>
@@ -148,9 +149,20 @@ export function IgniteStarModal({
             </div>
           </div>
 
-          {error && <p className="font-mono text-xs text-[var(--mr-danger-text)]">{error}</p>}
+          <p className="text-[11px] leading-relaxed text-[var(--mr-text-tertiary)]">
+            {copy.privacyHint}
+          </p>
 
-          <div className="flex items-center justify-end gap-2 border-t border-[var(--mr-border-subtle)] pt-3">
+          {error && (
+            <p
+              role="alert"
+              className="rounded-[4px] border border-[oklch(0.45_0.14_24)] bg-[var(--mr-danger-subtle)] px-3 py-2 text-xs leading-relaxed text-[var(--mr-danger-text)]"
+            >
+              {error}
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--mr-border-subtle)] pt-3">
             <Button variant="ghost" size="sm" onClick={onClose}>
               {copy.cancel}
             </Button>

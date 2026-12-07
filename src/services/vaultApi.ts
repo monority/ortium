@@ -1,5 +1,6 @@
 import type { SpectralKey } from '../data/celestialCatalog';
 import type { VaultQuotaDTO, VaultStarDTO } from '../engine/types';
+import { detectCoarseRegionFallback } from '../utils/timeFormat';
 
 export class VaultApiError extends Error {
   readonly status: number;
@@ -56,11 +57,12 @@ export async function createVaultStar(input: {
   message: string;
   spectralClass: SpectralKey;
 }): Promise<{ star: VaultStarDTO; quota: VaultQuotaDTO }> {
+  const coarseRegion = detectCoarseRegionFallback();
   const res = await fetch('/api/vault/stars', {
     method: 'POST',
     credentials: 'include',
     headers: buildHeaders(true),
-    body: JSON.stringify(input),
+    body: JSON.stringify(coarseRegion ? { ...input, coarseRegion } : input),
   });
   return parseJson(res);
 }

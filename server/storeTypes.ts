@@ -14,6 +14,7 @@ export interface CreateStarParams {
   message: string;
   spectralClass: SpectralKey;
   observerHash: string;
+  originRegion?: string | null;
 }
 
 export interface CreateStarResult {

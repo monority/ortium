@@ -1,45 +1,21 @@
-const BLOCKED_PHRASES = [
-  'kill yourself',
-  'va te tuer',
-  'suicide toi',
-  'suicides toi',
-  'fils de pute',
-  'sale arabe',
-  'sale juif',
-  'sale noir',
-  'nique ta mere',
-];
-
-const BLOCKED_WORDS = [
-  'nigger',
-  'nigga',
-  'faggot',
-  'kike',
-  'chink',
-  'spic',
-  'retard',
-  'kys',
-  'negre',
-  'negro',
-  'bougnoule',
-  'youpin',
-  'bamboula',
-  'raton',
-  'pd',
-  'pede',
-  'tapette',
-  'gouine',
-  'fdp',
-  'encule',
-  'enculer',
-  'connard',
-  'connasse',
-  'salope',
-  'pute',
-  'batard',
-];
+import {
+  BLOCKED_PHRASES,
+  BLOCKED_WORDS,
+  MASKED_ABUSE_PATTERNS,
+  SPACED_EVASION_TOKENS,
+} from './moderationLexicon.ts';
 
 const BLOCKED_WORD_PATTERNS = BLOCKED_WORDS.map((word) => new RegExp(`\\b${word}\\b`, 'i'));
+
+const COLLAPSED_WORD_PATTERNS = Array.from(
+  new Set(
+    BLOCKED_WORDS.map((word) => word.replace(/(.)\1+/g, '$1')).filter((w) => w.length >= 3),
+  ),
+).map((word) => new RegExp(`\\b${word}\\b`, 'i'));
+
+const SPACED_EVASION_PATTERNS = SPACED_EVASION_TOKENS.map(
+  (token) => new RegExp(`(?:^|\\s)${token.split('').join('\\s+')}(?:\\s|$)`, 'i'),
+);
 
 const INVISIBLE_CONTROL_PATTERN = /[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g;
 const URL_PATTERN =
@@ -71,21 +47,29 @@ function normalizeForModeration(text: string): string {
     .toLowerCase()
     .replace(/[0@]/g, 'o')
     .replace(/[1!|]/g, 'i')
-    .replace(/3/g, 'e')
+    .replace(/[3€]/g, 'e')
     .replace(/4/g, 'a')
     .replace(/[5$]/g, 's')
     .replace(/7/g, 't')
-    .replace(/['’\-_.]+/g, ' ')
+    .replace(/8/g, 'b')
+    .replace(/['’\-_.,;:!?/\\]+/g, ' ')
     .replace(/(.)\1{2,}/g, '$1$1')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
 function containsAbuse(text: string): boolean {
+  const foldedRaw = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  if (MASKED_ABUSE_PATTERNS.some((pattern) => pattern.test(foldedRaw))) return true;
+
   const normalized = normalizeForModeration(text);
   if (!normalized) return false;
   if (BLOCKED_PHRASES.some((phrase) => normalized.includes(phrase))) return true;
-  return BLOCKED_WORD_PATTERNS.some((pattern) => pattern.test(normalized));
+  if (BLOCKED_WORD_PATTERNS.some((pattern) => pattern.test(normalized))) return true;
+  if (SPACED_EVASION_PATTERNS.some((pattern) => pattern.test(normalized))) return true;
+
+  const collapsed = normalized.replace(/(.)\1+/g, '$1');
+  return COLLAPSED_WORD_PATTERNS.some((pattern) => pattern.test(collapsed));
 }
 
 export function validateVaultSubmission(

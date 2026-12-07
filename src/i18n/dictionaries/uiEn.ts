@@ -84,6 +84,9 @@ export const UI_EN: UiDictionary = {
     vaultUnavailable: 'Vault sync unavailable',
     retry: 'Retry',
     retrying: 'Retrying...',
+    emptyVaultTitle: 'The Vault sky is still quiet',
+    emptyVaultBody: 'Ignite the first star to leave a short note in this shared 3D constellation.',
+    emptyVaultCta: 'Ignite the first star',
   },
   vaultFeedback: {
     loadFailed: 'Could not reach the Vault archive.',

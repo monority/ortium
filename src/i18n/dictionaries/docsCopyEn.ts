@@ -73,7 +73,7 @@ export const DOCS_COPY_EN: DocsCopy = {
     kicker: 'Reference · API & Controls',
     title: 'API, Controls & Boundaries',
     intro: 'REST endpoints for the Community Vault, keyboard shortcuts, and clean domain separation.',
-    apiNote: 'All mutating requests require X-Requested-With and same-origin verification.',
+    apiNote: 'Uses only a strictly necessary HttpOnly anti-spam cookie (daily quota), zero analytics or ad trackers, and coarse country-level origin without storing IPs.',
     shortcutsHeading: 'Keyboard & Camera',
     architectureHeading: 'Module Boundaries',
     architectureBody: 'Strict domain folders keep every file focused, readable, and under 220 lines.',
@@ -81,7 +81,7 @@ export const DOCS_COPY_EN: DocsCopy = {
       { title: 'Pure Astronomy Math', body: 'Keplerian anomaly solvers, J2000 ephemeris, and RA/Dec spherical projection isolated with zero React or WebGL coupling.' },
       { title: '3D Scene Realms', body: 'Dedicated sub-modules for Observatory, Solar System, Spacecraft Fleet, and Community Vault orchestrated by SceneRig.' },
       { title: 'UI & i18n Domains', body: 'HUD chrome, celestial inspectors, modals, and Documentation Guide separated cleanly and powered by typed FR/EN dictionaries.' },
-      { title: 'Zero-Config Vault Server', body: 'Express API with signed HttpOnly observer cookies, rate limits, moderation filters, and atomic JSON persistence.' },
+      { title: 'Vault Server & Turso', body: 'Express API with signed HttpOnly observer cookies, rate limits, FR/EN moderation filters, and Turso (libSQL) persistence with local JSON fallback.' },
     ],
   },
 };

@@ -28,6 +28,7 @@ export interface ModalsDictionary {
     constellation: string;
     luminosity: string;
     resonances: string;
+    resonanceSingular: string;
     resonate: string;
     report: string;
     extinguish: string;
@@ -59,6 +60,7 @@ export interface ModalsDictionary {
     messagePlaceholder: string;
     spectralLabel: string;
     classShort: string;
+    privacyHint: string;
     cancel: string;
     submit: string;
     submitting: string;

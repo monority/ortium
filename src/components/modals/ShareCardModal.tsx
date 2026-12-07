@@ -58,9 +58,9 @@ export function ShareCardModal({ open, selected, vaultStars, onClose }: ShareCar
       <div className="space-y-4">
         <Surface
           elevation="canvas"
-          className="relative flex aspect-[1200/630] flex-col justify-between overflow-hidden p-6"
+          className="relative flex min-h-[224px] flex-col justify-between gap-4 overflow-hidden p-5 sm:aspect-[1200/630] sm:p-6"
         >
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.22em] text-[var(--mr-text-primary)]">
               <OrtiumMark className="h-4 w-4" />
               ORTIUM
@@ -68,26 +68,26 @@ export function ShareCardModal({ open, selected, vaultStars, onClose }: ShareCar
             <SpectralDot spectral={details.spectral} />
           </div>
 
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--mr-text-tertiary)]">
+          <div className="min-w-0">
+            <p className="truncate font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--mr-text-tertiary)]">
               {details.subtitle}
             </p>
-            <h3 className="mt-1.5 text-xl font-semibold tracking-tight text-[var(--mr-text-primary)]">
+            <h3 className="mt-1.5 break-words text-lg font-semibold leading-snug tracking-tight text-[var(--mr-text-primary)] sm:text-xl">
               {details.title}
             </h3>
-            <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[var(--mr-text-secondary)]">
+            <p className="mt-2 line-clamp-3 break-words text-xs leading-relaxed text-[var(--mr-text-secondary)] sm:line-clamp-2">
               {details.excerpt}
             </p>
           </div>
 
-          <div className="flex items-center justify-between border-t border-[var(--mr-border-subtle)] pt-3 font-mono text-[10px] text-[var(--mr-text-tertiary)]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--mr-border-subtle)] pt-3 font-mono text-[10px] text-[var(--mr-text-tertiary)]">
             <span>{copy.footerTag}</span>
             <span>monority.dev</span>
           </div>
         </Surface>
 
         <div className="flex items-center gap-2">
-          <Input readOnly value={details.url} className="font-mono text-xs" />
+          <Input readOnly value={details.url} className="min-w-0 flex-1 font-mono text-xs" />
           <Button variant="primary" size="md" onClick={handleCopy}>
             {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? copy.copied : copy.copy}

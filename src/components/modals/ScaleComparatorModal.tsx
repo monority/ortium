@@ -164,27 +164,27 @@ export function ScaleComparatorModal({
         </div>
 
         <div className="grid grid-cols-3 gap-x-3 gap-y-1.5 font-mono text-[11px] tabular-nums">
-          <span className="text-[10px] uppercase text-[var(--mr-text-tertiary)]">
+          <span className="min-w-0 break-words text-[10px] uppercase text-[var(--mr-text-tertiary)]">
             {copy.metricColumn}
           </span>
-          <span className="text-[10px] uppercase text-[var(--mr-text-secondary)]">{leftBody.name}</span>
-          <span className="text-[10px] uppercase text-[var(--mr-text-secondary)]">{rightBody.name}</span>
+          <span className="min-w-0 truncate text-[10px] uppercase text-[var(--mr-text-secondary)]">{leftBody.name}</span>
+          <span className="min-w-0 truncate text-[10px] uppercase text-[var(--mr-text-secondary)]">{rightBody.name}</span>
 
-          <span className="text-[var(--mr-text-tertiary)]">{copy.metricDiameter}</span>
-          <span className="text-[var(--mr-text-primary)]">{formatLocalizedDiameter(leftBody.diameterKm, locale)}</span>
-          <span className="text-[var(--mr-text-primary)]">{formatLocalizedDiameter(rightBody.diameterKm, locale)}</span>
+          <span className="min-w-0 break-words text-[var(--mr-text-tertiary)]">{copy.metricDiameter}</span>
+          <span className="min-w-0 break-words text-[var(--mr-text-primary)]">{formatLocalizedDiameter(leftBody.diameterKm, locale)}</span>
+          <span className="min-w-0 break-words text-[var(--mr-text-primary)]">{formatLocalizedDiameter(rightBody.diameterKm, locale)}</span>
 
-          <span className="text-[var(--mr-text-tertiary)]">{copy.metricMass}</span>
-          <span className="text-[var(--mr-text-primary)]">{leftBody.massEarth}</span>
-          <span className="text-[var(--mr-text-primary)]">{rightBody.massEarth}</span>
+          <span className="min-w-0 break-words text-[var(--mr-text-tertiary)]">{copy.metricMass}</span>
+          <span className="min-w-0 break-words text-[var(--mr-text-primary)]">{leftBody.massEarth}</span>
+          <span className="min-w-0 break-words text-[var(--mr-text-primary)]">{rightBody.massEarth}</span>
 
-          <span className="text-[var(--mr-text-tertiary)]">{copy.metricGravity}</span>
-          <span className="text-[var(--mr-text-primary)]">{leftBody.gravityLabel}</span>
-          <span className="text-[var(--mr-text-primary)]">{rightBody.gravityLabel}</span>
+          <span className="min-w-0 break-words text-[var(--mr-text-tertiary)]">{copy.metricGravity}</span>
+          <span className="min-w-0 break-words text-[var(--mr-text-primary)]">{leftBody.gravityLabel}</span>
+          <span className="min-w-0 break-words text-[var(--mr-text-primary)]">{rightBody.gravityLabel}</span>
 
-          <span className="text-[var(--mr-text-tertiary)]">{copy.metricTemp}</span>
-          <span className="text-[var(--mr-text-primary)]">{leftBody.tempLabel}</span>
-          <span className="text-[var(--mr-text-primary)]">{rightBody.tempLabel}</span>
+          <span className="min-w-0 break-words text-[var(--mr-text-tertiary)]">{copy.metricTemp}</span>
+          <span className="min-w-0 break-words text-[var(--mr-text-primary)]">{leftBody.tempLabel}</span>
+          <span className="min-w-0 break-words text-[var(--mr-text-primary)]">{rightBody.tempLabel}</span>
         </div>
 
         <div className="flex flex-wrap gap-1 border-t border-[var(--mr-border-subtle)] pt-2.5">

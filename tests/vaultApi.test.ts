@@ -67,13 +67,13 @@ describe('ORTIUM Vault API', () => {
     await srv.close();
   });
 
-  it('lists seed stars and issues a signed HttpOnly observer cookie', async () => {
+  it('starts empty without pre-generated seed stars and issues a signed HttpOnly observer cookie', async () => {
     const res = await fetch(`${srv.baseUrl}/api/vault/stars`);
     assert.equal(res.status, 200);
     extractCookiePair(res);
 
     const data = await res.json();
-    assert.ok(Array.isArray(data.stars) && data.stars.length >= 6);
+    assert.ok(Array.isArray(data.stars) && data.stars.length === 0);
     assert.equal(data.quota.canCreateToday, true);
     assert.equal(data.quota.todayStarId, null);
   });
@@ -114,6 +114,15 @@ describe('ORTIUM Vault API', () => {
       body: JSON.stringify({ title: 'Link', message: 'visit https://example.com now', spectralClass: 'A' }),
     });
     assert.equal(urlRes.status, 400);
+
+    const bannedRes = await fetch(`${srv.baseUrl}/api/vault/stars`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ title: 'Test', message: 'Un gros connard ici', spectralClass: 'A' }),
+    });
+    assert.equal(bannedRes.status, 400);
+    const bannedBody = await bannedRes.json();
+    assert.equal(bannedBody.code, 'MODERATION_BLOCKED');
   });
 
   it('creates a star, enforces daily quota, handles resonance cooldown, and restricts deletion to author', async () => {
@@ -125,6 +134,7 @@ describe('ORTIUM Vault API', () => {
       headers: {
         'Content-Type': 'application/json',
         'X-Requested-With': 'ORTIUM',
+        'X-Vercel-IP-Country': 'FR',
         Cookie: authorCookie,
       },
       body: JSON.stringify({
@@ -136,6 +146,7 @@ describe('ORTIUM Vault API', () => {
     assert.equal(createRes.status, 201);
     const created = await createRes.json();
     assert.equal(created.star.title, 'Polaris Watch');
+    assert.equal(created.star.originRegion, 'FR');
     assert.equal(created.star.isMine, true);
     assert.equal(created.quota.canCreateToday, false);
     const starId: string = created.star.id;
@@ -264,6 +275,25 @@ describe('ORTIUM Vault API', () => {
   });
 
   it('compresses JSON payloads with Brotli and emits HSTS + CSP in production HTTPS mode', async () => {
+    for (let i = 0; i < 4; i += 1) {
+      const obsCookie = extractCookiePair(await fetch(`${srv.baseUrl}/api/vault/stars`));
+      const created = await fetch(`${srv.baseUrl}/api/vault/stars`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'ORTIUM',
+          'X-Vercel-IP-Country': 'FR',
+          Cookie: obsCookie,
+        },
+        body: JSON.stringify({
+          title: `Star Signal ${i + 1}`,
+          message: 'A clear astronomical observation recorded beneath the winter sky to exceed the compression threshold cleanly.',
+          spectralClass: 'G',
+        }),
+      });
+      assert.equal(created.status, 201);
+    }
+
     const prevEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = 'production';
     try {
@@ -280,7 +310,7 @@ describe('ORTIUM Vault API', () => {
       assert.match(res.headers.get('content-security-policy') || '', /default-src 'self'/);
       assert.equal(res.headers.get('cross-origin-opener-policy'), 'same-origin-allow-popups');
       const data = await res.json();
-      assert.ok(Array.isArray(data.stars) && data.stars.length >= 6);
+      assert.ok(Array.isArray(data.stars) && data.stars.length >= 4);
     } finally {
       process.env.NODE_ENV = prevEnv;
     }
@@ -288,22 +318,24 @@ describe('ORTIUM Vault API', () => {
 });
 
 describe('TursoVaultStore (real libSQL persistence)', () => {
-  it('bootstraps schema, seeds stars, enforces daily quota even after deletion, and auto-hides on 3 reports', async () => {
+  it('bootstraps empty schema, persists originRegion, enforces daily quota even after deletion, and auto-hides on 3 reports', async () => {
     const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ortium-turso-test-'));
     const dbUrl = `file:${path.join(tmpDir, 'sanctuary.db')}`;
     const store = new TursoVaultStore(dbUrl);
 
     try {
       const initial = await store.listVisibleStars();
-      assert.ok(initial.length >= 16, 'Expected seeded stars on first bootstrap');
+      assert.equal(initial.length, 0, 'Expected zero pre-generated seed stars');
 
       const created = await store.createStar({
         title: 'Étoile Turso',
         message: 'Une trace persistante dans le Sanctuaire.',
         spectralClass: 'A',
         observerHash: 'obs-author-1',
+        originRegion: 'FR',
       });
       assert.ok(created.star && !created.quotaReached);
+      assert.equal(created.star.originRegion, 'FR');
       const starId = created.star.id;
 
       // Second creation same UTC day must be blocked

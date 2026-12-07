@@ -4,6 +4,7 @@ import { useI18n } from '../../i18n/LocaleContext';
 import { Button } from '../../ui/Button';
 import { SpectralDot } from '../../ui/SpectralDot';
 import { Surface } from '../../ui/Surface';
+import { formatOriginRegion, formatStarTimestamp } from '../../utils/timeFormat';
 
 interface VaultInspectorProps {
   star: VaultStarDTO;
@@ -26,21 +27,25 @@ export function VaultInspector({
   onDelete,
   onClose,
 }: VaultInspectorProps) {
-  const { modals } = useI18n();
+  const { locale, modals } = useI18n();
   const ins = modals.inspectors;
+  const originLabel = formatOriginRegion(star.originRegion, locale);
+  const createdLabel = formatStarTimestamp(star.createdAt, locale);
+  const resonanceUnit = star.visitCount === 1 ? ins.resonanceSingular : ins.resonances;
 
   return (
     <Surface elevation="raised" className="w-full p-4">
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--mr-text-tertiary)]">
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--mr-text-tertiary)]">
             <SpectralDot spectral={star.spectralClass} />
             <span>{`${ins.classLabel} ${star.spectralClass}`}</span>
-            <span className="text-[var(--mr-accent-solid)]">
+            <span aria-hidden="true">·</span>
+            <span className="text-[var(--mr-accent-solid)] tabular-nums">
               L {Math.round(star.luminosity * 100)}%
             </span>
           </div>
-          <h3 className="mt-1 text-base font-semibold tracking-tight text-[var(--mr-text-primary)]">
+          <h3 className="mt-1.5 break-words text-base font-semibold leading-snug tracking-tight text-[var(--mr-text-primary)]">
             {star.title}
           </h3>
         </div>
@@ -50,16 +55,35 @@ export function VaultInspector({
         </Button>
       </div>
 
-      <p className="mt-2.5 text-[13px] leading-relaxed text-[var(--mr-text-primary)]">
+      <p className="mt-2.5 max-h-36 overflow-y-auto break-words text-[13px] leading-relaxed text-[var(--mr-text-primary)]">
         “{star.message}”
       </p>
 
-      <div className="mt-3 flex items-center justify-between border-t border-[var(--mr-border-subtle)] pt-2.5 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--mr-text-tertiary)] tabular-nums">
-        <span>{star.visitCount} {ins.resonances.toLowerCase()}</span>
-        {feedbackMessage && (
-          <span className="text-[var(--mr-accent-solid)]">{feedbackMessage}</span>
-        )}
+      {(originLabel || createdLabel) && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-[var(--mr-border-subtle)] pt-2.5 text-[11px] text-[var(--mr-text-secondary)]">
+          {originLabel && <span className="font-medium text-[var(--mr-text-primary)]">{originLabel}</span>}
+          {originLabel && createdLabel && (
+            <span aria-hidden="true" className="text-[var(--mr-text-disabled)]">·</span>
+          )}
+          {createdLabel && (
+            <span className="font-mono text-[11px] tabular-nums text-[var(--mr-text-tertiary)]">
+              {createdLabel}
+            </span>
+          )}
+        </div>
+      )}
+
+      <div className="mt-2 flex items-center justify-between gap-2 font-mono text-[11px] text-[var(--mr-text-tertiary)] tabular-nums">
+        <span>
+          {star.visitCount} {resonanceUnit.toLowerCase()}
+        </span>
       </div>
+
+      {feedbackMessage && (
+        <p className="mt-2.5 rounded-[4px] border border-[var(--mr-border-subtle)] bg-[var(--mr-bg-sunken)] px-2.5 py-1.5 text-xs leading-snug text-[var(--mr-accent-solid)]">
+          {feedbackMessage}
+        </p>
+      )}
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--mr-border-subtle)] pt-3">
         <div className="flex items-center gap-1.5">

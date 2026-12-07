@@ -152,11 +152,11 @@ export function OrtiumCanvasStage({
         </div>
       )}
 
-      {!hintDismissed && !zenMode && (
-        <div className="pointer-events-none absolute left-1/2 top-[72px] -translate-x-1/2">
+      {!hintDismissed && !zenMode && !hoveredLabel && (
+        <div className="pointer-events-none absolute left-1/2 top-[72px] hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 md:block">
           <Surface
             elevation="sunken"
-            className="mr-animate-in flex items-center gap-2.5 px-3 py-1.5 text-[11px] text-[var(--mr-text-secondary)]"
+            className="mr-animate-in flex items-center gap-2.5 whitespace-nowrap px-3 py-1.5 text-[11px] text-[var(--mr-text-secondary)]"
           >
             <span>{ui.stage.dragOrbit}</span>
             <span className="text-[var(--mr-text-disabled)]">·</span>

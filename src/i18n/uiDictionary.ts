@@ -86,6 +86,9 @@ export interface UiDictionary {
     vaultUnavailable: string;
     retry: string;
     retrying: string;
+    emptyVaultTitle: string;
+    emptyVaultBody: string;
+    emptyVaultCta: string;
   };
   vaultFeedback: {
     loadFailed: string;

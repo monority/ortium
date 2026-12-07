@@ -1,7 +1,6 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { createSeedStars } from './seedStars.ts';
 import {
   AUTO_HIDE_REPORTS,
   getNextUtcMidnightIso,
@@ -18,7 +17,7 @@ import type { StoredVaultStar, VaultStoreData } from './types.ts';
 
 export { getNextUtcMidnightIso };
 
-const STORE_VERSION = 2;
+const STORE_VERSION = 3;
 
 function pruneExpiredClaims(claims: Record<string, string>, todayKey: string): Record<string, string> {
   const pruned: Record<string, string> = {};
@@ -29,12 +28,9 @@ function pruneExpiredClaims(claims: Record<string, string>, todayKey: string): R
 }
 
 function capStoredStars(stars: StoredVaultStar[]): StoredVaultStar[] {
-  if (stars.length <= MAX_STORED_STARS) return stars;
-  const seeds = stars.filter((s) => s.isSeed);
-  const userStars = stars
-    .filter((s) => !s.isSeed && !s.hidden)
-    .slice(0, Math.max(0, MAX_STORED_STARS - seeds.length));
-  return [...userStars, ...seeds];
+  const cleaned = stars.filter((s) => !(s as StoredVaultStar & { isSeed?: boolean }).isSeed);
+  if (cleaned.length <= MAX_STORED_STARS) return cleaned;
+  return cleaned.filter((s) => !s.hidden).slice(0, MAX_STORED_STARS);
 }
 
 export class VaultStore implements IVaultStore {
@@ -52,7 +48,7 @@ export class VaultStore implements IVaultStore {
     try {
       if (fs.existsSync(this.filePath)) {
         const parsed = JSON.parse(fs.readFileSync(this.filePath, 'utf-8')) as Partial<VaultStoreData>;
-        if (parsed.version === STORE_VERSION && Array.isArray(parsed.stars) && parsed.stars.length > 0) {
+        if (parsed.version === STORE_VERSION && Array.isArray(parsed.stars)) {
           const rawClaims = parsed.dailyClaims && typeof parsed.dailyClaims === 'object' ? parsed.dailyClaims : {};
           return {
             version: STORE_VERSION,
@@ -66,7 +62,7 @@ export class VaultStore implements IVaultStore {
     }
     const fresh: VaultStoreData = {
       version: STORE_VERSION,
-      stars: createSeedStars(),
+      stars: [],
       dailyClaims: {},
     };
     this.scheduleSave(fresh);
@@ -132,6 +128,7 @@ export class VaultStore implements IVaultStore {
       createdAt: nowIso,
       lastVisitedAt: nowIso,
       visitCount: 1,
+      originRegion: params.originRegion ?? null,
       authorHash: params.observerHash,
       reportHashes: [],
       hidden: false,
@@ -158,7 +155,7 @@ export class VaultStore implements IVaultStore {
     if (!target) return { found: false, hidden: false };
     if (!target.reportHashes.includes(reporterHash)) {
       target.reportHashes.push(reporterHash);
-      if (target.reportHashes.length >= AUTO_HIDE_REPORTS && !target.isSeed) {
+      if (target.reportHashes.length >= AUTO_HIDE_REPORTS) {
         target.hidden = true;
       }
       this.scheduleSave();
@@ -170,7 +167,7 @@ export class VaultStore implements IVaultStore {
     const idx = this.data.stars.findIndex((s) => s.id === id);
     if (idx === -1) return 'not_found';
     const target = this.data.stars[idx];
-    if (!target.authorHash || target.authorHash !== observerHash || target.isSeed) {
+    if (!target.authorHash || target.authorHash !== observerHash) {
       return 'forbidden';
     }
     this.data.stars.splice(idx, 1);

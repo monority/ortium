@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import { BottomControlDock } from './components/hud/BottomControlDock';
 import { OrtiumCanvasStage } from './components/hud/OrtiumCanvasStage';
 import { TopNavBar, type TopNavView } from './components/hud/TopNavBar';
+import { VaultEmptyState } from './components/hud/VaultEmptyState';
 import { VaultErrorBanner } from './components/hud/VaultErrorBanner';
 import type { SpectralKey } from './data/celestialCatalog';
 import { computePlanetHeliocentricAngles, formatUtcEphemerisDate, parseIsoUtcDate, toIsoDateInput } from './astronomy/ephemerisJ2000';
@@ -159,6 +160,10 @@ export default function App() {
 
         {!docsOpen && !hud.zenMode && activeMode === 'vault' && vault.loadError && (
           <VaultErrorBanner message={vault.loadError} retrying={vault.loading} onRetry={vault.retryLoad} />
+        )}
+
+        {!docsOpen && !hud.zenMode && activeMode === 'vault' && !vault.loading && !vault.loadError && vault.stars.length === 0 && (
+          <VaultEmptyState onIgniteClick={() => { vault.clearSubmitError(); hud.setActiveModal('ignite'); }} />
         )}
 
         {docsOpen ? (

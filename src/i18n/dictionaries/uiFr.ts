@@ -84,6 +84,9 @@ export const UI_FR: UiDictionary = {
     vaultUnavailable: 'Sanctuaire temporairement indisponible',
     retry: 'Réessayer',
     retrying: 'Connexion...',
+    emptyVaultTitle: 'Le ciel du Sanctuaire est encore vierge',
+    emptyVaultBody: 'Allumez la première étoile pour déposer un court message dans cette constellation partagée.',
+    emptyVaultCta: 'Allumer la première étoile',
   },
   vaultFeedback: {
     loadFailed: 'Impossible de charger le Sanctuaire.',

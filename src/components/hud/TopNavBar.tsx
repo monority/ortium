@@ -54,7 +54,7 @@ export function TopNavBar({
           onChange={onChangeView}
           ariaLabel={ui.nav.navAria}
           variant="underline"
-          className="overflow-x-auto"
+          className="min-w-0 overflow-x-auto"
         />
 
         <div className="flex shrink-0 items-center gap-2">

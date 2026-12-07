@@ -13,10 +13,10 @@ export interface StoredVaultStar {
   createdAt: string;
   lastVisitedAt: string;
   visitCount: number;
+  originRegion?: string | null;
   authorHash: string;
   reportHashes: string[];
   hidden: boolean;
-  isSeed?: boolean;
 }
 
 export interface PublicVaultStar {
@@ -31,8 +31,8 @@ export interface PublicVaultStar {
   lastVisitedAt: string;
   visitCount: number;
   luminosity: number;
+  originRegion: string | null;
   isMine: boolean;
-  isSeed?: boolean;
 }
 
 export interface VaultQuota {

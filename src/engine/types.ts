@@ -16,8 +16,8 @@ export interface VaultStarDTO {
   lastVisitedAt: string;
   visitCount: number;
   luminosity: number;
+  originRegion?: string | null;
   isMine: boolean;
-  isSeed?: boolean;
 }
 
 export interface VaultQuotaDTO {
