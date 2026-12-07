@@ -1,4 +1,4 @@
-import type { SpectralKey, StoredVaultStar } from './types.js';
+import type { SpectralKey, StoredVaultStar } from './types.ts';
 
 interface SeedTemplate {
   title: string;

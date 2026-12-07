@@ -10,21 +10,30 @@ export function createProxyPicker(params: {
   camera: THREE.Camera;
   getTargets: () => THREE.Object3D[];
   onSelect: (picked: PickedBody | null) => void;
-  onHover: (label: string | null, picked: PickedBody | null) => void;
+  onHover: (picked: PickedBody | null) => void;
 }): ProxyPicker {
   const raycaster = new THREE.Raycaster();
   raycaster.layers.set(1);
   const ndc = new THREE.Vector2();
 
+  let cachedRect = params.domElement.getBoundingClientRect();
+  let rectDirty = false;
   let downX = 0;
   let downY = 0;
   let lastHoverCheck = 0;
   let lastHoverKey: string | null = null;
 
+  const markRectDirty = () => { rectDirty = true; };
+  const resizeObserver = new ResizeObserver(markRectDirty);
+  resizeObserver.observe(params.domElement);
+
   const updateNdc = (clientX: number, clientY: number) => {
-    const rect = params.domElement.getBoundingClientRect();
-    ndc.x = ((clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
-    ndc.y = -((clientY - rect.top) / Math.max(rect.height, 1)) * 2 + 1;
+    if (rectDirty || cachedRect.width <= 0 || cachedRect.height <= 0) {
+      cachedRect = params.domElement.getBoundingClientRect();
+      rectDirty = false;
+    }
+    ndc.x = ((clientX - cachedRect.left) / Math.max(cachedRect.width, 1)) * 2 - 1;
+    ndc.y = -((clientY - cachedRect.top) / Math.max(cachedRect.height, 1)) * 2 + 1;
   };
 
   const castFirst = (): THREE.Object3D | null => {
@@ -39,7 +48,7 @@ export function createProxyPicker(params: {
     if (lastHoverKey === null) return;
     lastHoverKey = null;
     params.domElement.style.cursor = 'grab';
-    params.onHover(null, null);
+    params.onHover(null);
   };
 
   const onPointerMove = (event: PointerEvent) => {
@@ -50,13 +59,12 @@ export function createProxyPicker(params: {
     updateNdc(event.clientX, event.clientY);
     const hit = castFirst();
     const picked = (hit?.userData?.picked as PickedBody | undefined) ?? null;
-    const label = (hit?.userData?.label as string | undefined) ?? null;
     const nextKey = picked ? `${picked.kind}:${picked.id}` : null;
 
     if (nextKey !== lastHoverKey) {
       lastHoverKey = nextKey;
       params.domElement.style.cursor = nextKey ? 'pointer' : 'grab';
-      params.onHover(label, picked);
+      params.onHover(picked);
     }
   };
 
@@ -78,13 +86,18 @@ export function createProxyPicker(params: {
   params.domElement.addEventListener('pointerleave', clearHover);
   params.domElement.addEventListener('pointerdown', onPointerDown);
   params.domElement.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('scroll', markRectDirty, { passive: true });
+  window.addEventListener('resize', markRectDirty, { passive: true });
 
   return {
     dispose() {
+      resizeObserver.disconnect();
       params.domElement.removeEventListener('pointermove', onPointerMove);
       params.domElement.removeEventListener('pointerleave', clearHover);
       params.domElement.removeEventListener('pointerdown', onPointerDown);
       params.domElement.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('scroll', markRectDirty);
+      window.removeEventListener('resize', markRectDirty);
     },
   };
 }

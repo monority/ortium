@@ -1,9 +1,9 @@
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { ComponentPropsWithRef, ReactNode } from 'react';
 import { cn } from './cn';
 
 export type SurfaceElevation = 'canvas' | 'sunken' | 'surface' | 'raised';
 
-export interface SurfaceProps extends HTMLAttributes<HTMLDivElement> {
+export interface SurfaceProps extends ComponentPropsWithRef<'div'> {
   elevation?: SurfaceElevation;
   children?: ReactNode;
 }

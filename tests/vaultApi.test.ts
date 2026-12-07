@@ -5,8 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import express from 'express';
-import { createVaultRouter } from '../server/vaultRoutes.js';
-import { VaultStore } from '../server/vaultStore.js';
+import { parseCookieValue } from '../server/observerCookie.ts';
+import { jsonSyntaxErrorHandler, securityHeadersMiddleware } from '../server/securityHeaders.ts';
+import { createVaultRouter } from '../server/vaultRoutes.ts';
+import { VaultStore } from '../server/vaultStore.ts';
 
 interface TestServer {
   baseUrl: string;
@@ -26,7 +28,10 @@ async function startVaultTestServer(): Promise<TestServer> {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ortium-vault-test-'));
   const store = new VaultStore(tmpDir);
   const app = express();
+  app.disable('x-powered-by');
+  app.use(securityHeadersMiddleware);
   app.use(express.json({ limit: '16kb' }));
+  app.use(jsonSyntaxErrorHandler);
   app.use('/api/vault', createVaultRouter(store));
 
   const server = await new Promise<import('node:http').Server>((resolve) => {
@@ -218,5 +223,39 @@ describe('ORTIUM Vault API', () => {
       listData.stars.some((s: { id: string }) => s.id === star.id),
       false,
     );
+  });
+
+  it('returns structured 400 INVALID_JSON on malformed JSON and sets hardened security headers', async () => {
+    const res = await fetch(`${srv.baseUrl}/api/vault/stars`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Requested-With': 'ORTIUM',
+      },
+      body: '{"title": "broken',
+    });
+    assert.equal(res.status, 400);
+    assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal(res.headers.get('x-powered-by'), null);
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+    const body = await res.json();
+    assert.equal(body.code, 'INVALID_JSON');
+  });
+
+  it('rejects invalid star IDs cleanly and survives malformed percent-encoded cookies', async () => {
+    const cookieRes = await fetch(`${srv.baseUrl}/api/vault/stars`, {
+      headers: { Cookie: 'ortium_obs=%E0%A4%A; other=ok' },
+    });
+    assert.equal(cookieRes.status, 200);
+    assert.equal(parseCookieValue('ortium_obs=%E0%A4%A; other=ok', 'ortium_obs'), null);
+    assert.equal(parseCookieValue('ortium_obs=abc%20123; other=ok', 'ortium_obs'), 'abc 123');
+
+    const badIdRes = await fetch(`${srv.baseUrl}/api/vault/stars/bad$$id/resonate`, {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'ORTIUM' },
+    });
+    assert.equal(badIdRes.status, 400);
+    const body = await badIdRes.json();
+    assert.equal(body.code, 'INVALID_STAR_ID');
   });
 });

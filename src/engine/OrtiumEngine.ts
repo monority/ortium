@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { PlanetKey } from '../data/celestialCatalog';
+import type { Locale } from '../i18n/types';
 import { createCameraController, type CameraController } from './camera/cameraController';
 import type { RawSnapshotPayload } from './captureSnapshot';
 import { createOrtiumRenderer, createPacedLoop, type RendererBundle } from './glCapabilities';
@@ -7,6 +8,7 @@ import { createLabelProjector, type LabelProjector } from './labels/labelProject
 import { createProxyPicker, type ProxyPicker } from './picking/proxyRaycaster';
 import { createCinemaPipeline, type CinemaPipeline } from './post/cinemaComposer';
 import { createSceneRig, type SceneRig } from './scene/sceneRig';
+import { disposeSurfaceMapWorker } from './textures/planetSurfaceMaps';
 import type { EngineCallbacks, GraphicsQuality, OrtiumMode, ObservatoryFilter, PickedBody, VaultStarDTO } from './types';
 
 const _targetPos = new THREE.Vector3();
@@ -22,6 +24,7 @@ export class OrtiumEngine {
   private readonly loop: { start: () => void; stop: () => void };
 
   private mode: OrtiumMode = 'observatory';
+  private locale: Locale = 'en';
   private selected: PickedBody | null = null;
   private pendingSelection: { body: PickedBody; fly: boolean; pulse: boolean } | null = null;
   private transitionProgress = 1;
@@ -37,25 +40,26 @@ export class OrtiumEngine {
     labelOverlay: HTMLElement,
     private readonly telemetryEl: HTMLElement | null,
     private readonly callbacks: EngineCallbacks,
+    initialQuality: GraphicsQuality = 'ultra',
   ) {
     this.bundle = createOrtiumRenderer(container);
-    const { renderer, isSoftwareGl, isMobileGpu, envMap } = this.bundle;
+    const { renderer, isSoftwareGl, isMobileGpu, getEnvMap } = this.bundle;
     container.appendChild(renderer.domElement);
 
     const width = Math.max(container.clientWidth, 1);
     const height = Math.max(container.clientHeight, 1);
     const reducedBudget = isSoftwareGl || isMobileGpu;
-    this.rig = createSceneRig(envMap, renderer.getPixelRatio(), renderer.capabilities.getMaxAnisotropy(), reducedBudget);
+    this.rig = createSceneRig(getEnvMap, renderer.getPixelRatio(), renderer.capabilities.getMaxAnisotropy(), reducedBudget);
     this.rig.applyModeVisibility(this.mode);
     this.cam = createCameraController(renderer.domElement, width, height, callbacks.onUserInteract);
-    this.cinema = createCinemaPipeline(renderer, this.rig.scene, this.cam.camera, isSoftwareGl, width, height);
+    this.cinema = createCinemaPipeline(renderer, this.rig.scene, this.cam.camera, isSoftwareGl, width, height, initialQuality);
     this.labels = createLabelProjector(labelOverlay);
     this.picker = createProxyPicker({
       domElement: renderer.domElement,
       camera: this.cam.camera,
       getTargets: () => this.rig.getActiveProxies(this.mode),
       onSelect: (picked) => { this.selectBody(picked, true); this.callbacks.onSelect(picked); },
-      onHover: (label, picked) => { this.rig.setHoverTarget(picked, this.selected); this.callbacks.onHover(label); },
+      onHover: (picked) => { this.rig.setHoverTarget(picked, this.selected); this.callbacks.onHover(picked); },
     });
 
     this.resizeObserver = new ResizeObserver(() => this.handleResize());
@@ -118,6 +122,10 @@ export class OrtiumEngine {
   setTimeScale(scale: number) { this.rig.setTimeScale(scale); }
   applyLiveEphemeris(angles: Record<PlanetKey, number>) { this.rig.applyEphemerisAngles(angles); this.labels.markDirty(); }
   setLabelsVisible(visible: boolean) { this.labels.setVisible(visible); }
+  setLocale(locale: Locale) {
+    this.locale = locale; this.labels.setLocale(locale);
+    if (this.telemetryEl) this.telemetryEl.textContent = this.cam.formatTelemetry(this.mode, this.locale);
+  }
   triggerVaultPulse(starId: string) { this.rig.triggerVaultPulse(starId); }
   setQuality(quality: GraphicsQuality) {
     if (this.disposed) return;
@@ -131,14 +139,12 @@ export class OrtiumEngine {
     this.paused = paused;
     if (paused) this.loop.stop(); else if (!document.hidden) { this.lastTickMs = performance.now(); this.loop.start(); }
   }
-
   captureSnapshot(): RawSnapshotPayload | null {
     if (this.disposed) return null;
     this.cinema.render(this.elapsed);
     const canvas = this.bundle.renderer.domElement;
-    return { rawDataUrl: canvas.toDataURL('image/png'), width: canvas.width, height: canvas.height, telemetry: this.cam.formatTelemetry(this.mode) };
+    return { rawDataUrl: canvas.toDataURL('image/png'), width: canvas.width, height: canvas.height, telemetry: this.cam.formatTelemetry(this.mode, this.locale) };
   }
-
   resetCamera() {
     this.pendingSelection = null; this.selected = null;
     this.rig.resetFollow(); this.rig.syncHighlights(null);
@@ -192,19 +198,18 @@ export class OrtiumEngine {
     });
     if (this.telemetryEl && nowMs - this.lastTelemetryMs >= 160) {
       this.lastTelemetryMs = nowMs;
-      const next = this.cam.formatTelemetry(this.mode);
+      const next = this.cam.formatTelemetry(this.mode, this.locale);
       if (this.telemetryEl.textContent !== next) this.telemetryEl.textContent = next;
     }
   }
 
   dispose() {
     if (this.disposed) return;
-    this.disposed = true;
-    this.loop.stop();
-    this.resizeObserver.disconnect();
+    this.disposed = true; this.loop.stop(); this.resizeObserver.disconnect();
     document.removeEventListener('visibilitychange', this.onVisibilityChange);
     this.picker.dispose(); this.cam.dispose(); this.cinema.dispose();
     this.labels.dispose(); this.rig.dispose(); this.bundle.disposeEnv();
+    disposeSurfaceMapWorker();
     const canvas = this.bundle.renderer.domElement;
     canvas.removeEventListener('webglcontextlost', this.onContextLost);
     canvas.removeEventListener('webglcontextrestored', this.onContextRestored);

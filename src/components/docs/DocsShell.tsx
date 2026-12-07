@@ -1,11 +1,8 @@
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  DOCS_NAV_GROUPS,
-  DOCS_SECTION_ORDER,
-  type DocsSectionId,
-} from '../../data/docsCatalog';
+import { DOCS_SECTION_ORDER, type DocsSectionId } from '../../data/docsCatalog';
 import type { OrtiumMode, PickedBody } from '../../engine/types';
+import { useDocsI18n } from '../../i18n/useDocsI18n';
 import { Button } from '../../ui/Button';
 import { DocsNavLink } from '../../ui/DocsNavLink';
 import { SegmentedTabs, type TabOption } from '../../ui/SegmentedTabs';
@@ -20,23 +17,25 @@ interface DocsShellProps {
   onFocusBody: (target: PickedBody) => void;
 }
 
-const MOBILE_SECTION_TABS: TabOption<DocsSectionId>[] = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'engine', label: 'Optics' },
-  { id: 'design-system', label: 'Monority UI' },
-  { id: 'reference', label: 'API & Controls' },
-];
-
 export function DocsShell({
   vaultStarCount,
   onEnterMode,
   onFocusBody,
 }: DocsShellProps) {
+  const { locale, docsCopy, docsCatalog } = useDocsI18n();
   const [section, setSection] = useState<DocsSectionId>('overview');
   const [activeAnchor, setActiveAnchor] = useState<string>('overview-intro');
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const flatItems = useMemo(() => DOCS_NAV_GROUPS.flatMap((g) => g.items), []);
+  const flatItems = useMemo(
+    () => docsCatalog.navGroups.flatMap((g) => g.items),
+    [docsCatalog.navGroups],
+  );
+  const mobileSectionTabs = useMemo<TabOption<DocsSectionId>[]>(
+    () => flatItems.map((item) => ({ id: item.id, label: item.label })),
+    [flatItems],
+  );
+
   const currentMeta = flatItems.find((item) => item.id === section) ?? flatItems[0];
   const currentIndex = DOCS_SECTION_ORDER.indexOf(section);
   const prevId = currentIndex > 0 ? DOCS_SECTION_ORDER[currentIndex - 1] : null;
@@ -48,7 +47,7 @@ export function DocsShell({
   useEffect(() => {
     setActiveAnchor(currentMeta.anchors[0]?.id ?? '');
     scrollContainerRef.current?.scrollTo({ top: 0, behavior: 'auto' });
-  }, [currentMeta]);
+  }, [section, currentMeta.anchors]);
 
   const jumpToAnchor = (anchorId: string) => {
     setActiveAnchor(anchorId);
@@ -64,10 +63,10 @@ export function DocsShell({
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
         <div className="sticky top-0 z-20 -mx-4 border-b border-[var(--mr-border-subtle)] bg-[var(--mr-bg-canvas)]/95 px-4 py-2.5 lg:hidden">
           <SegmentedTabs
-            options={MOBILE_SECTION_TABS}
+            options={mobileSectionTabs}
             value={section}
             onChange={setSection}
-            ariaLabel="Documentation chapters"
+            ariaLabel={docsCopy.shell.guideTitle}
             variant="segmented"
             className="w-full overflow-x-auto"
           />
@@ -76,7 +75,7 @@ export function DocsShell({
         <div className="grid grid-cols-1 gap-10 py-10 lg:grid-cols-[224px_minmax(0,1fr)] xl:grid-cols-[224px_minmax(0,1fr)_200px]">
           <aside className="hidden lg:block">
             <div className="sticky top-10 space-y-6">
-              {DOCS_NAV_GROUPS.map((group) => (
+              {docsCatalog.navGroups.map((group) => (
                 <div key={group.group}>
                   <p className="px-2.5 text-[11px] font-medium text-[var(--mr-text-tertiary)]">
                     {group.group}
@@ -97,15 +96,15 @@ export function DocsShell({
 
               <div className="border-t border-[var(--mr-border-subtle)] pt-5">
                 <p className="px-2.5 font-mono text-[11px] text-[var(--mr-text-tertiary)]">
-                  System Reference
+                  {docsCopy.shell.guideTitle}
                 </p>
                 <p className="mt-1.5 px-2.5 text-xs leading-relaxed text-[var(--mr-text-secondary)]">
-                  Styled after <span className="text-[var(--mr-text-primary)]">ui.monority.dev</span>{' '}
-                  OLED tokens.
+                  {locale === 'fr' ? 'Jetons OLED inspirés de ' : 'Styled after '}
+                  <span className="text-[var(--mr-text-primary)]">ui.monority.dev</span>.
                 </p>
                 <div className="mt-3 px-2.5">
                   <Button variant="outline" size="xs" onClick={() => onEnterMode('observatory')}>
-                    Return to 3D
+                    {docsCopy.shell.returnViewport}
                   </Button>
                 </div>
               </div>
@@ -143,9 +142,9 @@ export function DocsShell({
           <aside className="hidden xl:block">
             <div className="sticky top-10">
               <p className="text-[11px] font-medium text-[var(--mr-text-tertiary)]">
-                On this page
+                {docsCopy.shell.onThisPage}
               </p>
-              <nav aria-label="On this page" className="mt-2.5 space-y-0.5">
+              <nav aria-label={docsCopy.shell.onThisPage} className="mt-2.5 space-y-0.5">
                 {currentMeta.anchors.map((anchor) => (
                   <DocsNavLink
                     key={anchor.id}

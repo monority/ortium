@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { CONSTELLATION_GROUPS } from '../src/data/constellationGroups';
-import { computeKeplerPoint, meanToTrueAnomaly } from '../src/data/keplerOrbit';
+import { computeKeplerPoint, meanToTrueAnomaly } from '../src/astronomy/keplerOrbit';
 import { OBSERVATORY_STARS } from '../src/data/observatoryCatalog';
 import {
   COMPARABLE_BODIES,

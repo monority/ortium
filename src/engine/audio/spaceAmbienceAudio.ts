@@ -1,4 +1,5 @@
 import type { OrtiumMode } from '../types';
+import { closeSharedAudioContext, getSharedAudioContext } from './audioContextPool';
 
 interface AmbienceGraph {
   ctx: AudioContext;
@@ -36,12 +37,11 @@ function buildSoftNoiseBuffer(ctx: AudioContext): AudioBuffer {
 }
 
 function ensureGraph(mode: OrtiumMode): AmbienceGraph | null {
-  if (graph) return graph;
-  const AudioCtx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!AudioCtx) return null;
+  if (graph && graph.ctx.state !== 'closed') return graph;
+  const ctx = getSharedAudioContext();
+  if (!ctx) return null;
 
   try {
-    const ctx = new AudioCtx();
     const [f1, f2, f3, cutoff] = MODE_HARMONICS[mode];
 
     const master = ctx.createGain();
@@ -159,17 +159,18 @@ export function playOpticalTransition() {
 }
 
 export function disposeSpaceAmbience() {
-  if (!graph) return;
-  try {
-    graph.oscA.stop();
-    graph.oscB.stop();
-    graph.oscC.stop();
-    graph.lfo.stop();
-    graph.noiseSrc.stop();
-    void graph.ctx.close();
-  } catch {
-    // ignore already closed context
+  if (graph) {
+    try {
+      graph.oscA.stop();
+      graph.oscB.stop();
+      graph.oscC.stop();
+      graph.lfo.stop();
+      graph.noiseSrc.stop();
+    } catch {
+      // ignore already stopped nodes
+    }
+    graph = null;
   }
-  graph = null;
+  closeSharedAudioContext();
   isEnabled = false;
 }

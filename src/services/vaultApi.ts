@@ -1,6 +1,20 @@
 import type { SpectralKey } from '../data/celestialCatalog';
 import type { VaultQuotaDTO, VaultStarDTO } from '../engine/types';
 
+export class VaultApiError extends Error {
+  readonly status: number;
+  readonly code?: string;
+  readonly retryAfterSec?: number;
+
+  constructor(message: string, status: number, code?: string, retryAfterSec?: number) {
+    super(message);
+    this.name = 'VaultApiError';
+    this.status = status;
+    this.code = code;
+    this.retryAfterSec = retryAfterSec;
+  }
+}
+
 function buildHeaders(hasJson = false): HeadersInit {
   const headers: Record<string, string> = {
     'X-Requested-With': 'ORTIUM',
@@ -10,9 +24,18 @@ function buildHeaders(hasJson = false): HeadersInit {
 }
 
 async function parseJson<T>(res: Response): Promise<T> {
-  const payload = (await res.json().catch(() => ({}))) as T & { error?: string };
+  const payload = (await res.json().catch(() => ({}))) as T & {
+    error?: string;
+    code?: string;
+    retryAfterSec?: number;
+  };
   if (!res.ok) {
-    throw new Error(payload.error || `Request failed (${res.status})`);
+    throw new VaultApiError(
+      payload.error || `Request failed (${res.status})`,
+      res.status,
+      payload.code,
+      payload.retryAfterSec,
+    );
   }
   return payload;
 }

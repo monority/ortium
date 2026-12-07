@@ -12,6 +12,11 @@ export interface DerivedSurfaceMaps {
   landMask?: THREE.DataTexture;
 }
 
+interface PendingSurfaceJob {
+  req: SurfaceWorkerRequest;
+  resolve: (res: SurfaceWorkerResponse) => void;
+}
+
 const NORMAL_STRENGTH: Record<PlanetKey | 'moon', number> = {
   mercury: 3.4,
   moon: 3.6,
@@ -28,7 +33,23 @@ const NORMAL_STRENGTH: Record<PlanetKey | 'moon', number> = {
 let sharedWorker: Worker | null = null;
 let workerFailed = false;
 let nextJobId = 1;
-const pendingJobs = new Map<number, (res: SurfaceWorkerResponse) => void>();
+const pendingJobs = new Map<number, PendingSurfaceJob>();
+
+function flushPendingJobsOnCpu(): void {
+  const queued = Array.from(pendingJobs.values());
+  pendingJobs.clear();
+  for (const job of queued) {
+    job.resolve(computeSurfaceBuffers(job.req));
+  }
+}
+
+export function disposeSurfaceMapWorker(): void {
+  if (sharedWorker) {
+    sharedWorker.terminate();
+    sharedWorker = null;
+  }
+  pendingJobs.clear();
+}
 
 function getSurfaceWorker(): Worker | null {
   if (workerFailed || typeof Worker === 'undefined') return null;
@@ -38,16 +59,17 @@ function getSurfaceWorker(): Worker | null {
         type: 'module',
       });
       sharedWorker.onmessage = (event: MessageEvent<SurfaceWorkerResponse>) => {
-        const resolve = pendingJobs.get(event.data.id);
-        if (resolve) {
+        const job = pendingJobs.get(event.data.id);
+        if (job) {
           pendingJobs.delete(event.data.id);
-          resolve(event.data);
+          job.resolve(event.data);
         }
       };
       sharedWorker.onerror = () => {
         workerFailed = true;
         sharedWorker?.terminate();
         sharedWorker = null;
+        flushPendingJobsOnCpu();
       };
     } catch {
       workerFailed = true;
@@ -96,7 +118,8 @@ export async function derivePlanetSurfaceMapsAsync(
   if (!srcCtx) return null;
 
   srcCtx.drawImage(img, 0, 0, targetW, targetH);
-  const rgbaBuffer = srcCtx.getImageData(0, 0, targetW, targetH).data.buffer;
+  const rawBytes = srcCtx.getImageData(0, 0, targetW, targetH).data;
+  const rgbaBuffer = rawBytes.buffer.slice(rawBytes.byteOffset, rawBytes.byteOffset + rawBytes.byteLength);
 
   const req: SurfaceWorkerRequest = {
     id: nextJobId++,
@@ -110,7 +133,8 @@ export async function derivePlanetSurfaceMapsAsync(
   const worker = getSurfaceWorker();
   const res: SurfaceWorkerResponse = worker
     ? await new Promise<SurfaceWorkerResponse>((resolve) => {
-        pendingJobs.set(req.id, resolve);
+        const fallbackClone = rgbaBuffer.slice(0);
+        pendingJobs.set(req.id, { req: { ...req, rgbaBuffer: fallbackClone }, resolve });
         worker.postMessage(req, [req.rgbaBuffer]);
       })
     : computeSurfaceBuffers(req);

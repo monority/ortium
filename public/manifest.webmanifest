@@ -1,0 +1,17 @@
+{
+  "name": "ORTIUM — 3D Celestial Observatory",
+  "short_name": "ORTIUM",
+  "description": "Interactive 3D celestial observatory featuring a J2000 starfield, volumetric deep-sky objects, the Solar System, and a shared Star Vault.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050608",
+  "theme_color": "#050608",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

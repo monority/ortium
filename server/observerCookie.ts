@@ -42,8 +42,7 @@ function verifySignedToken(raw: string): string | null {
   return crypto.timingSafeEqual(a, b) ? obsId : null;
 }
 
-function readCookie(req: express.Request, name: string): string | null {
-  const header = req.header('cookie');
+export function parseCookieValue(header: string | undefined, name: string): string | null {
   if (!header) return null;
   const parts = header.split(';');
   for (let i = 0; i < parts.length; i += 1) {
@@ -51,7 +50,11 @@ function readCookie(req: express.Request, name: string): string | null {
     const eq = trimmed.indexOf('=');
     if (eq <= 0) continue;
     if (trimmed.slice(0, eq) === name) {
-      return decodeURIComponent(trimmed.slice(eq + 1));
+      try {
+        return decodeURIComponent(trimmed.slice(eq + 1));
+      } catch {
+        return null;
+      }
     }
   }
   return null;
@@ -63,7 +66,7 @@ function isHttpsRequest(req: express.Request): boolean {
 }
 
 export function resolveOrIssueObserverHash(req: express.Request, res: express.Response): string {
-  const rawCookie = readCookie(req, COOKIE_NAME);
+  const rawCookie = parseCookieValue(req.header('cookie'), COOKIE_NAME);
   let obsId = rawCookie ? verifySignedToken(rawCookie) : null;
 
   if (!obsId) {
@@ -84,7 +87,7 @@ export function requireCsrfCheck(
   next: express.NextFunction,
 ): void {
   if (req.header('x-requested-with') !== 'ORTIUM') {
-    res.status(403).json({ error: 'Missing required ORTIUM request header.' });
+    res.status(403).json({ code: 'CSRF_REJECTED', error: 'Missing required ORTIUM request header.' });
     return;
   }
 
@@ -97,11 +100,11 @@ export function requireCsrfCheck(
     try {
       const originHost = new URL(origin).host.toLowerCase();
       if (expectedHost && originHost !== expectedHost) {
-        res.status(403).json({ error: 'Cross-origin mutation rejected.' });
+        res.status(403).json({ code: 'CSRF_REJECTED', error: 'Cross-origin mutation rejected.' });
         return;
       }
     } catch {
-      res.status(403).json({ error: 'Malformed Origin header.' });
+      res.status(403).json({ code: 'CSRF_REJECTED', error: 'Malformed Origin header.' });
       return;
     }
   }

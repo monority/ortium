@@ -1,4 +1,5 @@
-import { raDecToCartesian } from './j2000Projection';
+import { raDecToCartesian } from '../astronomy/j2000Projection';
+import type { SpectralKey } from './spectralCatalog';
 export { CONSTELLATION_GROUPS, type ConstellationGroup } from './constellationGroups';
 
 export type DeepSkyKind =
@@ -9,6 +10,16 @@ export type DeepSkyKind =
   | 'globular'
   | 'black-hole'
   | 'galaxy';
+
+export const DSO_SPECTRAL_KEY: Record<DeepSkyKind, SpectralKey> = {
+  nebula: 'M',
+  cluster: 'O',
+  'pulsar-remnant': 'A',
+  'planetary-nebula': 'O',
+  globular: 'G',
+  'black-hole': 'K',
+  galaxy: 'G',
+};
 
 export interface DeepSkyObject {
   id: string;

@@ -1,5 +1,5 @@
 import { Check, Copy } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from './Button';
 import { cn } from './cn';
 
@@ -7,17 +7,37 @@ export interface CodeBlockProps {
   title?: string;
   language?: string;
   code: string;
+  copyLabel?: string;
+  copiedLabel?: string;
   className?: string;
 }
 
-export function CodeBlock({ title, language, code, className }: CodeBlockProps) {
+export function CodeBlock({
+  title,
+  language,
+  code,
+  copyLabel = 'Copy',
+  copiedLabel = 'Copied',
+  className,
+}: CodeBlockProps) {
   const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) clearTimeout(timerRef.current);
+    };
+  }, []);
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(code);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
+      if (timerRef.current !== null) clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        timerRef.current = null;
+      }, 1600);
     } catch {
       setCopied(false);
     }
@@ -39,7 +59,7 @@ export function CodeBlock({ title, language, code, className }: CodeBlockProps) 
           </div>
           <Button variant="ghost" size="xs" onClick={handleCopy}>
             {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-            {copied ? 'Copied' : 'Copy'}
+            {copied ? copiedLabel : copyLabel}
           </Button>
         </div>
       )}

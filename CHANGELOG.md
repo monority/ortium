@@ -2,6 +2,28 @@
 
 All notable changes to ORTIUM are documented here.
 
+## [1.3.0] - 2026-12-07
+
+### Added
+- **Backend Hardening & Production Server** — Added `GET /api/health`, JSON 404 API fallback, malformed JSON & malformed cookie protection, security headers (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cache-Control: no-store` on `/api/*`), per-IP creation burst limiter, strict star ID validation, bounded Vault star pruning, graceful `SIGTERM`/`SIGINT` store flush, and native Node 22 `npm start` support.
+- **Accessibility & Runtime Resilience** — Added full WCAG dialog focus trapping and restoration, `aria-labelledby`/`aria-describedby` bindings, polite `aria-live` Vault announcements, mobile `h-dvh` & `safe-area-inset-bottom` support, a top-level React Error Boundary, and guaranteed CPU fallback if the planetary texture Web Worker errors.
+- **SEO & Web App Manifest** — Added `public/manifest.webmanifest`, Schema.org `WebApplication` JSON-LD, OpenGraph/Twitter card metadata, and dynamic FR/EN `<title>` and `<meta name="description">` sync.
+- **Expanded Automated Tests** — Added comprehensive tests for security middleware, moderation Unicode sanitization, burst rate-limiting, accent-insensitive search, filename slugging, hover/telemetry localization, stellar astrophysics metrics, and Vault API error translation.
+
+### Changed
+- **Real Code-Splitting & GPU Optimization** — Lazy-loaded `DocsShell`, all 5 modals, and Docs i18n bundles on demand; deferred `RoomEnvironment` PMREM generation until Solar System entry; deferred `EffectComposer` + `UnrealBloomPass` allocation in `Eco` mode; cached raycaster `DOMRect` via `ResizeObserver` (eliminating `pointermove` reflows); unified Web Audio into a single shared context pool.
+- **Strict TypeScript & Modularity** — Enabled `strict`, `noUnusedLocals`, `noUnusedParameters`, `noImplicitReturns`, and `noFallthroughCasesInSwitch`; extracted pure utilities (`stellarMetrics`, `timeFormat`, `searchIndex`, `shareDetails`, `hoverLabelResolver`, `vaultErrorTranslator`); completed 100% FR/EN coverage across 3D hover tooltips, camera telemetry, Vault API errors, and UI primitives.
+- **Repository Hygiene** — Removed duplicate asset folder, stripped embedded metadata chunks from PNG assets, and cleaned unused Vite build plugins.
+
+## [1.2.0] - 2026-12-07
+
+### Added
+- **Full Bilingual Support (FR / EN)** — Compact `FR / EN` switcher in the top navigation bar persisted in `localStorage` (`ortium-locale`) with automatic browser language detection and `<html lang>` sync. Covers all HUD controls, popovers, 6 inspectors, 5 modals (with bilingual coordinate search), 3D projected labels & 22 constellation names, full Documentation Guide, and astronomical catalog descriptions (Sol, 9 planets, 10 moons, 1P/Halley, ISS, JWST, Voyager 1, 7 Messier/Deep-Sky objects, and spectral classes).
+- **Automated i18n Parity Test Suite** — Added `tests/i18nParity.test.ts` validating 100% recursive EN/FR key parity across all dictionaries and complete French coverage for every planet, moon, spacecraft, deep-sky object, and constellation.
+
+### Changed
+- **Clean Domain Architecture** — Reorganized pure astronomical math into `src/astronomy/`, split 3D builders by realm (`src/engine/scene/{observatory,solar,spacecraft,vault}/`), and grouped React UI into `src/components/{hud,inspectors,modals,docs}/` while enforcing a strict ≤ 220-line modularity budget across every source file.
+
 ## [1.1.0] - 2026-12-05
 
 ### Added

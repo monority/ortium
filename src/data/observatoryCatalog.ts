@@ -1,6 +1,6 @@
 import { CONSTELLATION_STARS } from './constellationStars';
 import { EXTENDED_CONSTELLATION_STARS } from './extendedConstellationStars';
-import { raDecToCartesian } from './j2000Projection';
+import { raDecToCartesian } from '../astronomy/j2000Projection';
 import type { PhotospherePreset, SpectralKey } from './spectralCatalog';
 
 export type StellarPhenomenon =

@@ -1,11 +1,12 @@
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
-import { createSeedStars } from './seedStars.js';
-import type { SpectralKey, StoredVaultStar, VaultStoreData } from './types.js';
+import { createSeedStars } from './seedStars.ts';
+import type { SpectralKey, StoredVaultStar, VaultStoreData } from './types.ts';
 
 const STORE_VERSION = 2;
 const MAX_VISIBLE_STARS = 250;
+const MAX_STORED_STARS = 1000;
 const AUTO_HIDE_REPORTS = 3;
 
 function getUtcDateKey(date = new Date()): string {
@@ -30,6 +31,21 @@ function randomVaultPosition(): { x: number; y: number; z: number } {
   };
 }
 
+function pruneExpiredClaims(claims: Record<string, string>, todayKey: string): Record<string, string> {
+  const pruned: Record<string, string> = {};
+  for (const [key, value] of Object.entries(claims)) {
+    if (key.endsWith(`:${todayKey}`)) pruned[key] = value;
+  }
+  return pruned;
+}
+
+function capStoredStars(stars: StoredVaultStar[]): StoredVaultStar[] {
+  if (stars.length <= MAX_STORED_STARS) return stars;
+  const seeds = stars.filter((s) => s.isSeed);
+  const userStars = stars.filter((s) => !s.isSeed && !s.hidden).slice(0, Math.max(0, MAX_STORED_STARS - seeds.length));
+  return [...userStars, ...seeds];
+}
+
 export class VaultStore {
   private readonly filePath: string;
   private data: VaultStoreData;
@@ -45,10 +61,11 @@ export class VaultStore {
       if (fs.existsSync(this.filePath)) {
         const parsed = JSON.parse(fs.readFileSync(this.filePath, 'utf-8')) as Partial<VaultStoreData>;
         if (parsed.version === STORE_VERSION && Array.isArray(parsed.stars) && parsed.stars.length > 0) {
+          const rawClaims = parsed.dailyClaims && typeof parsed.dailyClaims === 'object' ? parsed.dailyClaims : {};
           return {
             version: STORE_VERSION,
-            stars: parsed.stars,
-            dailyClaims: parsed.dailyClaims && typeof parsed.dailyClaims === 'object' ? parsed.dailyClaims : {},
+            stars: capStoredStars(parsed.stars),
+            dailyClaims: pruneExpiredClaims(rawClaims, getUtcDateKey()),
           };
         }
       }
@@ -103,7 +120,8 @@ export class VaultStore {
     spectralClass: SpectralKey;
     observerHash: string;
   }): { star?: StoredVaultStar; existingId?: string } {
-    const claimKey = `${params.observerHash}:${getUtcDateKey()}`;
+    const todayKey = getUtcDateKey();
+    const claimKey = `${params.observerHash}:${todayKey}`;
     const existing = this.data.dailyClaims[claimKey];
     if (existing) return { existingId: existing };
 
@@ -125,7 +143,8 @@ export class VaultStore {
       hidden: false,
     };
 
-    this.data.stars.unshift(star);
+    this.data.stars = capStoredStars([star, ...this.data.stars]);
+    this.data.dailyClaims = pruneExpiredClaims(this.data.dailyClaims, todayKey);
     this.data.dailyClaims[claimKey] = star.id;
     this.scheduleSave();
     return { star };

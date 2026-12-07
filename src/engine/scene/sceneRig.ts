@@ -2,10 +2,10 @@ import * as THREE from 'three';
 import type { MoonKey, PlanetKey, SpacecraftKey } from '../../data/celestialCatalog';
 import { resolveBodyFocus, type FocusResolution } from '../targetFocusResolver';
 import type { OrtiumMode, ObservatoryFilter, PickedBody, VaultStarDTO } from '../types';
-import { createCosmicBackdropLayer } from './cosmicBackdropBuilder';
-import { buildSolarSystemLayer, type SolarSystemLayer } from './solarSystemBuilder';
-import { buildObservatoryLayer, type ObservatoryLayer } from './starfieldBuilder';
-import { buildVaultLayer, type VaultLayer } from './vaultBuilder';
+import { createCosmicBackdropLayer } from './observatory/cosmicBackdropBuilder';
+import { buildSolarSystemLayer, type SolarSystemLayer } from './solar/solarSystemBuilder';
+import { buildObservatoryLayer, type ObservatoryLayer } from './observatory/starfieldBuilder';
+import { buildVaultLayer, type VaultLayer } from './vault/vaultBuilder';
 
 const _targetPos = new THREE.Vector3();
 const _prevFollowPos = new THREE.Vector3();
@@ -54,14 +54,13 @@ function isObsPick(picked: PickedBody | null): boolean {
 }
 
 export function createSceneRig(
-  envMap: THREE.Texture,
+  getEnvMap: () => THREE.Texture,
   pixelRatio: number,
   maxAnisotropy: number,
   isSoftwareGl: boolean,
 ): SceneRig {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x010204);
-  scene.environment = envMap;
 
   const backdrop = createCosmicBackdropLayer(pixelRatio, isSoftwareGl);
   const observatory = buildObservatoryLayer(pixelRatio, maxAnisotropy, isSoftwareGl);
@@ -77,6 +76,7 @@ export function createSceneRig(
 
   const ensureSolarSystem = (): SolarSystemLayer => {
     if (!solarSystem) {
+      if (!scene.environment) scene.environment = getEnvMap();
       solarSystem = buildSolarSystemLayer(maxAnisotropy, isSoftwareGl);
       solarSystem.setOrbitsVisible(orbitsVisible);
       solarSystem.setOrbitalMotion(orbitalMotion);

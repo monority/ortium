@@ -1,4 +1,4 @@
-import type { PublicVaultStar, StoredVaultStar } from './types.js';
+import type { PublicVaultStar, StoredVaultStar } from './types.ts';
 
 function computeLuminosity(
   lastVisitedAt: string,

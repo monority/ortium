@@ -116,13 +116,15 @@ export function composeSignedSnapshot(
   });
 }
 
-export function slugifyFilename(label: string): string {
+export function slugifyFilename(label: string, date = new Date()): string {
   const clean = label
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 36);
-  const stamp = new Date().toISOString().slice(0, 10);
+  const stamp = date.toISOString().slice(0, 10);
   return `ortium-${clean || 'capture'}-${stamp}.png`;
 }
 

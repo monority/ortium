@@ -8,36 +8,53 @@ import {
 } from '../data/celestialCatalog';
 import { DEEP_SKY_OBJECTS } from '../data/deepSkyCatalog';
 import type { OrtiumMode, PickedBody, VaultStarDTO } from '../engine/types';
+import {
+  localizeComet,
+  localizeDeepSky,
+  localizeMoon,
+  localizePlanet,
+  localizeSol,
+  localizeSpacecraft,
+  localizeStar,
+} from '../i18n/catalogLocalization';
+import type { Locale } from '../i18n/types';
+import { UI_DICTIONARY } from '../i18n/uiDictionary';
 
 export function resolveTargetLabel(
   mode: OrtiumMode,
   selected: PickedBody | null,
   vaultStars: VaultStarDTO[],
+  locale: Locale = 'en',
 ): string {
+  const dock = UI_DICTIONARY[locale].dock;
   if (selected?.kind === 'observatory-star') {
-    return OBSERVATORY_STARS.find((s) => s.id === selected.id)?.name ?? 'Observatory';
+    const found = OBSERVATORY_STARS.find((s) => s.id === selected.id);
+    return found ? localizeStar(found, locale).name : dock.targetObservatory;
   }
   if (selected?.kind === 'deep-sky') {
     const dso = DEEP_SKY_OBJECTS.find((item) => item.id === selected.id);
-    return dso ? `${dso.messier} ${dso.name}` : 'Deep Sky';
+    return dso ? `${dso.messier} ${localizeDeepSky(dso, locale).name}` : dock.targetObservatory;
   }
-  if (selected?.kind === 'sol') return SOL_BODY.name;
+  if (selected?.kind === 'sol') return localizeSol(SOL_BODY, locale).name;
   if (selected?.kind === 'planet') {
-    return SOLAR_PLANETS.find((p) => p.id === selected.id)?.name ?? 'Solar System';
+    const found = SOLAR_PLANETS.find((p) => p.id === selected.id);
+    return found ? localizePlanet(found, locale).name : dock.targetSystem;
   }
   if (selected?.kind === 'moon') {
-    return SOLAR_MOONS.find((m) => m.id === selected.id)?.name ?? 'Moon';
+    const found = SOLAR_MOONS.find((m) => m.id === selected.id);
+    return found ? localizeMoon(found, locale).name : dock.targetSystem;
   }
-  if (selected?.kind === 'comet') return HALLEY_COMET.name;
+  if (selected?.kind === 'comet') return localizeComet(HALLEY_COMET, locale).name;
   if (selected?.kind === 'spacecraft') {
-    return SPACECRAFT_CATALOG.find((c) => c.id === selected.id)?.name ?? 'Spacecraft';
+    const found = SPACECRAFT_CATALOG.find((c) => c.id === selected.id);
+    return found ? localizeSpacecraft(found, locale).name : dock.targetSystem;
   }
   if (selected?.kind === 'vault-star') {
-    return vaultStars.find((s) => s.id === selected.id)?.title ?? 'Vault Star';
+    return vaultStars.find((s) => s.id === selected.id)?.title ?? dock.targetVault;
   }
-  if (mode === 'observatory') return 'Catalog';
-  if (mode === 'system') return 'Bodies';
-  return 'Vault';
+  if (mode === 'observatory') return dock.targetObservatory;
+  if (mode === 'system') return dock.targetSystem;
+  return dock.targetVault;
 }
 
 export function pickDriftTarget(

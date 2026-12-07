@@ -1,8 +1,8 @@
 import type * as THREE from 'three';
 import { SPACECRAFT_CATALOG } from '../data/celestialCatalog';
-import type { SolarSystemLayer } from './scene/solarSystemBuilder';
-import type { ObservatoryLayer } from './scene/starfieldBuilder';
-import type { VaultLayer } from './scene/vaultBuilder';
+import type { SolarSystemLayer } from './scene/solar/solarSystemBuilder';
+import type { ObservatoryLayer } from './scene/observatory/starfieldBuilder';
+import type { VaultLayer } from './scene/vault/vaultBuilder';
 import type { OrtiumMode, PickedBody } from './types';
 
 export interface FocusResolution {

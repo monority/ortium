@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
-import { ENGINE_SPECIMENS, SHADER_PIPELINE_DOCS } from '../../data/docsCatalog';
 import type { PickedBody } from '../../engine/types';
+import { useDocsI18n } from '../../i18n/useDocsI18n';
 import { Button } from '../../ui/Button';
 import { Callout } from '../../ui/Callout';
 import { CodeBlock } from '../../ui/CodeBlock';
@@ -21,26 +21,27 @@ export function computeStarOptics(magnitude: number) {
 }`;
 
 export function EngineOpticsSection({ onFocusBody }: EngineOpticsSectionProps) {
+  const { locale, modals, docsCopy, docsCatalog } = useDocsI18n();
+  const copy = docsCopy.engine;
+
   return (
     <div className="space-y-14">
       <section id="engine-photometry" className="scroll-mt-24">
-        <p className="font-mono text-xs text-[var(--mr-accent-solid)]">
-          3D Engine · Optical Physics
-        </p>
+        <p className="font-mono text-xs text-[var(--mr-accent-solid)]">{copy.kicker}</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--mr-text-primary)]">
-          Optics & Rendering Pipeline
+          {copy.title}
         </h1>
         <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[var(--mr-text-secondary)]">
-          Instead of flat emissive spheres, each catalog star computes its radius, photosphere
-          convection profile, halo spread, and diffraction spike amplitude directly from real
-          apparent visual magnitude and spectral class.
+          {copy.intro}
         </p>
 
         <div className="mt-6">
           <CodeBlock
-            title="starOptics.ts"
+            title={copy.photometryCodeTitle}
             language="TypeScript"
             code={PHOTOMETRY_CODE}
+            copyLabel={modals.share.copy}
+            copiedLabel={modals.share.copied}
           />
         </div>
       </section>
@@ -50,22 +51,21 @@ export function EngineOpticsSection({ onFocusBody }: EngineOpticsSectionProps) {
         className="scroll-mt-24 border-t border-[var(--mr-border-subtle)] pt-10"
       >
         <h2 className="text-xl font-semibold tracking-tight text-[var(--mr-text-primary)]">
-          Interactive Specimens
+          {copy.specimensHeading}
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--mr-text-secondary)]">
-          Select any astronomical specimen below to exit Docs, switch to the appropriate realm, and
-          fly the camera straight to its 3D coordinates.
+          {copy.specimensBody}
         </p>
 
         <div className="mt-5 overflow-hidden rounded-[6px] border border-[var(--mr-border-subtle)] bg-[var(--mr-bg-sunken)]">
           <div className="hidden grid-cols-[1.1fr_1.1fr_1.5fr_auto] gap-4 border-b border-[var(--mr-border-subtle)] bg-[var(--mr-bg-field)] px-4 py-2.5 font-mono text-[11px] text-[var(--mr-text-tertiary)] md:grid">
-            <span>Object</span>
-            <span>Telemetry</span>
-            <span>Optical Signature</span>
+            <span>{locale === 'fr' ? 'Objet' : 'Object'}</span>
+            <span>{locale === 'fr' ? 'Télémétrie' : 'Telemetry'}</span>
+            <span>{locale === 'fr' ? 'Signature optique' : 'Optical Signature'}</span>
             <span className="text-right">Action</span>
           </div>
           <div className="divide-y divide-[var(--mr-border-subtle)]">
-            {ENGINE_SPECIMENS.map((item) => (
+            {docsCatalog.specimens.map((item) => (
               <div
                 key={`${item.target.kind}:${item.target.id}`}
                 className="grid grid-cols-1 items-center gap-2 px-4 py-3 md:grid-cols-[1.1fr_1.1fr_1.5fr_auto] md:gap-4"
@@ -76,12 +76,10 @@ export function EngineOpticsSection({ onFocusBody }: EngineOpticsSectionProps) {
                 <span className="font-mono text-xs text-[var(--mr-text-secondary)] tabular-nums">
                   {item.meta}
                 </span>
-                <span className="text-xs text-[var(--mr-text-tertiary)]">
-                  {item.optics}
-                </span>
+                <span className="text-xs text-[var(--mr-text-tertiary)]">{item.optics}</span>
                 <div className="md:text-right">
                   <Button variant="outline" size="xs" onClick={() => onFocusBody(item.target)}>
-                    Inspect 3D
+                    {copy.inspectCta}
                     <ArrowUpRight className="h-3 w-3" />
                   </Button>
                 </div>
@@ -96,16 +94,15 @@ export function EngineOpticsSection({ onFocusBody }: EngineOpticsSectionProps) {
         className="scroll-mt-24 border-t border-[var(--mr-border-subtle)] pt-10"
       >
         <h2 className="text-xl font-semibold tracking-tight text-[var(--mr-text-primary)]">
-          Shader Pipeline
+          {copy.pipelineHeading}
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--mr-text-secondary)]">
-          Every visual effect executes on the GPU with pre-allocated scratch vectors and zero
-          garbage collection inside the frame loop.
+          {copy.photometryBody}
         </p>
 
         <div className="mt-5 overflow-hidden rounded-[6px] border border-[var(--mr-border-subtle)] bg-[var(--mr-bg-sunken)]">
           <div className="divide-y divide-[var(--mr-border-subtle)]">
-            {SHADER_PIPELINE_DOCS.map((pass) => (
+            {docsCatalog.pipeline.map((pass) => (
               <div
                 key={pass.layer}
                 className="grid grid-cols-1 gap-1.5 px-4 py-3.5 sm:grid-cols-[1.1fr_1.1fr_1.8fr] sm:gap-4"
@@ -124,10 +121,8 @@ export function EngineOpticsSection({ onFocusBody }: EngineOpticsSectionProps) {
           </div>
         </div>
 
-        <Callout title="Adaptive Software WebGL Safeguard" className="mt-6">
-          On software renderers (SwiftShader, LLVMpipe), ORTIUM automatically drops pixel ratio to
-          1.0, switches to a 30 Hz paced frame loop, disables expensive post-processing passes, and
-          pauses rendering completely while Docs is open.
+        <Callout title={docsCopy.designSystem.calloutTitle} className="mt-6">
+          {docsCopy.designSystem.calloutBody}
         </Callout>
       </section>
     </div>

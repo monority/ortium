@@ -1,8 +1,9 @@
 import {
-  formatDiameter,
   type ComparableBody,
   type ScaleComparisonResult,
 } from '../data/scaleComparatorCatalog';
+import { formatLocalizedDiameter } from '../i18n/catalogLocalization';
+import type { Locale } from '../i18n/types';
 
 function drawBodySphere(
   ctx: CanvasRenderingContext2D,
@@ -16,7 +17,6 @@ function drawBodySphere(
 
   const tilt = ((body.axialTiltDeg ?? 0) * Math.PI) / 180;
 
-  // Back half of planetary rings
   if (body.hasRings && body.ringRatio && r >= 8) {
     ctx.save();
     ctx.rotate(Math.min(0.45, tilt * 0.6));
@@ -28,7 +28,6 @@ function drawBodySphere(
     ctx.restore();
   }
 
-  // Shaded body disc
   const grad = ctx.createRadialGradient(-r * 0.34, -r * 0.34, r * 0.08, 0, 0, Math.max(2, r));
   grad.addColorStop(0, body.tintA);
   grad.addColorStop(0.68, body.tintB);
@@ -39,12 +38,10 @@ function drawBodySphere(
   ctx.arc(0, 0, Math.max(2.5, r), 0, Math.PI * 2);
   ctx.fill();
 
-  // Crisp subtle limb rim
   ctx.strokeStyle = 'rgba(240, 245, 255, 0.22)';
   ctx.lineWidth = 1;
   ctx.stroke();
 
-  // Front half of planetary rings
   if (body.hasRings && body.ringRatio && r >= 8) {
     ctx.save();
     ctx.rotate(Math.min(0.45, tilt * 0.6));
@@ -56,7 +53,6 @@ function drawBodySphere(
     ctx.restore();
   }
 
-  // Subtle brass pointer ring when a tiny body is rendered at minimum legible radius
   if (r < 6) {
     ctx.strokeStyle = 'rgba(226, 185, 121, 0.55)';
     ctx.lineWidth = 1;
@@ -73,6 +69,7 @@ export function renderScaleComparisonCanvas(
   left: ComparableBody,
   right: ComparableBody,
   comparison: ScaleComparisonResult,
+  locale: Locale = 'en',
 ): void {
   const rect = canvas.getBoundingClientRect();
   const w = Math.max(300, Math.round(rect.width || 520));
@@ -90,7 +87,6 @@ export function renderScaleComparisonCanvas(
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
 
-  // OLED canvas background + subtle calibration grid
   ctx.fillStyle = '#07090d';
   ctx.fillRect(0, 0, w, h);
 
@@ -111,7 +107,6 @@ export function renderScaleComparisonCanvas(
   const leftX = Math.round(w * 0.28);
   const rightX = Math.round(w * 0.72);
 
-  // Center calibration divider
   ctx.strokeStyle = 'rgba(226, 185, 121, 0.22)';
   ctx.setLineDash([3, 4]);
   ctx.beginPath();
@@ -123,7 +118,6 @@ export function renderScaleComparisonCanvas(
   drawBodySphere(ctx, leftX, cy, leftR, left);
   drawBodySphere(ctx, rightX, cy, rightR, right);
 
-  // Footer labels
   ctx.textAlign = 'center';
   ctx.font = '600 12px "Plus Jakarta Sans", system-ui, sans-serif';
   ctx.fillStyle = '#edf1f7';
@@ -132,6 +126,6 @@ export function renderScaleComparisonCanvas(
 
   ctx.font = '500 10px ui-monospace, SFMono-Regular, monospace';
   ctx.fillStyle = '#9aa3b2';
-  ctx.fillText(formatDiameter(left.diameterKm), leftX, h - 8);
-  ctx.fillText(formatDiameter(right.diameterKm), rightX, h - 8);
+  ctx.fillText(formatLocalizedDiameter(left.diameterKm, locale), leftX, h - 8);
+  ctx.fillText(formatLocalizedDiameter(right.diameterKm, locale), rightX, h - 8);
 }

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SpectralKey } from '../data/celestialCatalog';
 import type { VaultQuotaDTO, VaultStarDTO } from '../engine/types';
+import { useI18n } from '../i18n/LocaleContext';
+import { translateVaultError } from '../i18n/vaultErrorTranslator';
 import {
   createVaultStar,
   deleteVaultStar,
@@ -18,6 +20,13 @@ function createFallbackQuota(): VaultQuotaDTO {
 }
 
 export function useVaultState(initialRequestedStarId?: string) {
+  const { locale, ui } = useI18n();
+  const feedbackCopy = ui.vaultFeedback;
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
+  const feedbackCopyRef = useRef(feedbackCopy);
+  feedbackCopyRef.current = feedbackCopy;
+
   const [stars, setStars] = useState<VaultStarDTO[]>([]);
   const [quota, setQuota] = useState<VaultQuotaDTO>(createFallbackQuota);
   const [loading, setLoading] = useState(true);
@@ -55,7 +64,7 @@ export function useVaultState(initialRequestedStarId?: string) {
       })
       .catch((err) => {
         if (!active) return;
-        setLoadError(err instanceof Error ? err.message : 'Unable to reach Star Vault.');
+        setLoadError(translateVaultError(err, localeRef.current, feedbackCopyRef.current.loadFailed));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -77,10 +86,10 @@ export function useVaultState(initialRequestedStarId?: string) {
         setStars((prev) => [res.star, ...prev]);
         setQuota(res.quota);
         setLoadError(null);
-        flashFeedback('Star ignited in the Vault.');
+        flashFeedback(feedbackCopyRef.current.ignited);
         return res.star;
       } catch (err) {
-        setSubmitError(err instanceof Error ? err.message : 'Unable to ignite star.');
+        setSubmitError(translateVaultError(err, localeRef.current, feedbackCopyRef.current.loadFailed));
         return null;
       } finally {
         setBusyAction(false);
@@ -95,10 +104,10 @@ export function useVaultState(initialRequestedStarId?: string) {
       try {
         const res = await resonateVaultStar(id);
         setStars((prev) => prev.map((s) => (s.id === id ? res.star : s)));
-        flashFeedback('Luminosity restored (+1 resonance).');
+        flashFeedback(feedbackCopyRef.current.resonated);
         return res.star;
       } catch (err) {
-        flashFeedback(err instanceof Error ? err.message : 'Resonance cooling down.');
+        flashFeedback(translateVaultError(err, localeRef.current, feedbackCopyRef.current.resonateCooldown));
         return null;
       } finally {
         setBusyAction(false);
@@ -114,13 +123,13 @@ export function useVaultState(initialRequestedStarId?: string) {
         const res = await reportVaultStar(id);
         if (res.hidden) {
           setStars((prev) => prev.filter((s) => s.id !== id));
-          flashFeedback('Star hidden for moderation review.');
+          flashFeedback(feedbackCopyRef.current.reported);
           return true;
         }
-        flashFeedback('Report recorded.');
+        flashFeedback(feedbackCopyRef.current.reported);
         return false;
       } catch (err) {
-        flashFeedback(err instanceof Error ? err.message : 'Report already recorded.');
+        flashFeedback(translateVaultError(err, localeRef.current, feedbackCopyRef.current.reportFailed));
         return false;
       } finally {
         setBusyAction(false);
@@ -135,10 +144,10 @@ export function useVaultState(initialRequestedStarId?: string) {
       try {
         await deleteVaultStar(id);
         setStars((prev) => prev.filter((s) => s.id !== id));
-        flashFeedback('Your star was removed. Daily quota remains claimed until 00:00 UTC.');
+        flashFeedback(feedbackCopyRef.current.deleted);
         return true;
       } catch (err) {
-        flashFeedback(err instanceof Error ? err.message : 'Could not delete star.');
+        flashFeedback(translateVaultError(err, localeRef.current, feedbackCopyRef.current.deleteFailed));
         return false;
       } finally {
         setBusyAction(false);

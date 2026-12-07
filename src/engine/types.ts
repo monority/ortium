@@ -38,7 +38,7 @@ export type PickedBody =
 
 export interface EngineCallbacks {
   onSelect: (body: PickedBody | null) => void;
-  onHover: (label: string | null) => void;
+  onHover: (picked: PickedBody | null) => void;
   onUserInteract?: () => void;
   onContextError?: (reason: string) => void;
 }

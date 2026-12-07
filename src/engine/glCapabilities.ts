@@ -5,7 +5,7 @@ export interface RendererBundle {
   renderer: THREE.WebGLRenderer;
   isSoftwareGl: boolean;
   isMobileGpu: boolean;
-  envMap: THREE.Texture;
+  getEnvMap: () => THREE.Texture;
   disposeEnv: () => void;
 }
 
@@ -64,18 +64,26 @@ export function createOrtiumRenderer(container: HTMLElement): RendererBundle {
   renderer.shadowMap.enabled = false;
   renderer.setClearColor(0x050608, 1);
 
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const roomEnv = new RoomEnvironment();
-  const envTarget = pmrem.fromScene(roomEnv, 0.04);
-  roomEnv.dispose();
-  pmrem.dispose();
+  let envTarget: THREE.WebGLRenderTarget | null = null;
 
   return {
     renderer,
     isSoftwareGl,
     isMobileGpu,
-    envMap: envTarget.texture,
-    disposeEnv: () => envTarget.dispose(),
+    getEnvMap() {
+      if (!envTarget) {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const roomEnv = new RoomEnvironment();
+        envTarget = pmrem.fromScene(roomEnv, 0.04);
+        roomEnv.dispose();
+        pmrem.dispose();
+      }
+      return envTarget.texture;
+    },
+    disposeEnv() {
+      envTarget?.dispose();
+      envTarget = null;
+    },
   };
 }
 

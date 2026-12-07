@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { directionToRaDec } from '../../data/j2000Projection';
+import type { Locale } from '../../i18n/types';
 import type { OrtiumMode } from '../types';
+import { formatCameraTelemetry } from './cameraTelemetry';
 
 const _forward = new THREE.Vector3();
 const _right = new THREE.Vector3();
@@ -29,7 +30,7 @@ export interface CameraController {
   followPosition: (target: THREE.Vector3, deltaMove: THREE.Vector3) => void;
   resetView: (mode: OrtiumMode) => void;
   getDistanceToTarget: () => number;
-  formatTelemetry: (mode: OrtiumMode) => string;
+  formatTelemetry: (mode: OrtiumMode, locale?: Locale) => string;
   resize: (width: number, height: number) => void;
   update: (dt: number) => void;
   dispose: () => void;
@@ -145,14 +146,9 @@ export function createCameraController(
     getDistanceToTarget() {
       return camera.position.distanceTo(controls.target);
     },
-    formatTelemetry(mode) {
-      const dist = camera.position.distanceTo(controls.target);
-      if (mode === 'system') return `HELIOCENTRIC · DIST ${(dist / 66).toFixed(2)} AU`;
+    formatTelemetry(mode, locale = 'en') {
       camera.getWorldDirection(_forward);
-      const { raHours, decDeg } = directionToRaDec(_forward.x, _forward.y, _forward.z);
-      const h = Math.floor(raHours);
-      const m = Math.floor((raHours - h) * 60);
-      return `${mode === 'vault' ? 'VAULT' : 'J2000'} · RA ${String(h).padStart(2, '0')}h${String(m).padStart(2, '0')}m · DEC ${decDeg >= 0 ? '+' : '-'}${Math.abs(decDeg).toFixed(1)}°`;
+      return formatCameraTelemetry(mode, camera.position.distanceTo(controls.target), _forward, locale);
     },
     resize(nextW, nextH) {
       camera.aspect = Math.max(nextW, 1) / Math.max(nextH, 1);

@@ -55,6 +55,13 @@ export interface CinemaPipeline {
   dispose: () => void;
 }
 
+interface ComposerRig {
+  composer: EffectComposer;
+  bloomPass: UnrealBloomPass;
+  filmicPass: ShaderPass;
+  outputPass: OutputPass;
+}
+
 export function createCinemaPipeline(
   renderer: THREE.WebGLRenderer,
   scene: THREE.Scene,
@@ -62,6 +69,7 @@ export function createCinemaPipeline(
   isSoftwareGl: boolean,
   width: number,
   height: number,
+  initialQuality: GraphicsQuality = 'ultra',
 ): CinemaPipeline {
   const baseExposure = renderer.toneMappingExposure;
 
@@ -76,65 +84,91 @@ export function createCinemaPipeline(
     };
   }
 
-  const composer = new EffectComposer(renderer);
-  composer.setPixelRatio(renderer.getPixelRatio());
-  composer.setSize(width, height);
-
-  const renderPass = new RenderPass(scene, camera);
-  composer.addPass(renderPass);
-
-  const bloomPass = new UnrealBloomPass(
-    new THREE.Vector2(Math.max(1, Math.floor(width / 2)), Math.max(1, Math.floor(height / 2))),
-    0.34, 0.50, 1.05,
-  );
-  composer.addPass(bloomPass);
-
-  const filmicPass = new ShaderPass(FILMIC_GRADE_SHADER);
-  composer.addPass(filmicPass);
-
-  const outputPass = new OutputPass();
-  composer.addPass(outputPass);
-
-  let bypassComposer = false;
+  let curW = width;
+  let curH = height;
+  let curRatio = renderer.getPixelRatio();
+  let curQuality: GraphicsQuality = initialQuality;
   let currentGain = 1.0;
+  let rig: ComposerRig | null = null;
+
+  const ensureComposer = (): ComposerRig => {
+    if (!rig) {
+      const composer = new EffectComposer(renderer);
+      composer.setPixelRatio(curRatio);
+      composer.setSize(curW, curH);
+      composer.addPass(new RenderPass(scene, camera));
+
+      const bloomPass = new UnrealBloomPass(
+        new THREE.Vector2(Math.max(1, Math.floor(curW / 2)), Math.max(1, Math.floor(curH / 2))),
+        0.34, 0.50, 1.05,
+      );
+      composer.addPass(bloomPass);
+
+      const filmicPass = new ShaderPass(FILMIC_GRADE_SHADER);
+      composer.addPass(filmicPass);
+
+      const outputPass = new OutputPass();
+      composer.addPass(outputPass);
+      rig = { composer, bloomPass, filmicPass, outputPass };
+    }
+    return rig;
+  };
+
+  const syncComposerSettings = (quality: GraphicsQuality) => {
+    if (quality === 'eco') {
+      renderer.toneMappingExposure = baseExposure * currentGain;
+      return;
+    }
+    const active = ensureComposer();
+    active.bloomPass.enabled = true;
+    active.bloomPass.strength = quality === 'ultra' ? 0.34 : 0.24;
+    active.filmicPass.uniforms.uGrain.value = quality === 'ultra' ? 0.0085 : 0.004;
+    active.filmicPass.uniforms.uExposure.value = currentGain;
+    renderer.toneMappingExposure = baseExposure;
+  };
+
+  syncComposerSettings(curQuality);
 
   return {
     setExposure(gain) {
       currentGain = gain;
-      if (bypassComposer) {
+      if (curQuality === 'eco' || !rig) {
         renderer.toneMappingExposure = baseExposure * gain;
       } else {
         renderer.toneMappingExposure = baseExposure;
-        filmicPass.uniforms.uExposure.value = gain;
+        rig.filmicPass.uniforms.uExposure.value = gain;
       }
     },
     setQuality(quality) {
-      bypassComposer = quality === 'eco';
-      bloomPass.enabled = quality !== 'eco';
-      bloomPass.strength = quality === 'ultra' ? 0.34 : 0.24;
-      filmicPass.uniforms.uGrain.value = quality === 'ultra' ? 0.0085 : 0.004;
-      renderer.toneMappingExposure = bypassComposer ? baseExposure * currentGain : baseExposure;
+      curQuality = quality;
+      syncComposerSettings(quality);
     },
     setPixelRatio(ratio) {
-      composer.setPixelRatio(ratio);
+      curRatio = ratio;
+      rig?.composer.setPixelRatio(ratio);
     },
     render(elapsed) {
-      if (bypassComposer) {
+      if (curQuality === 'eco' || !rig) {
         renderer.render(scene, camera);
         return;
       }
-      filmicPass.uniforms.uTime.value = elapsed;
-      composer.render();
+      rig.filmicPass.uniforms.uTime.value = elapsed;
+      rig.composer.render();
     },
     resize(nextW, nextH) {
-      composer.setSize(nextW, nextH);
-      bloomPass.resolution.set(Math.max(1, Math.floor(nextW / 2)), Math.max(1, Math.floor(nextH / 2)));
+      curW = nextW;
+      curH = nextH;
+      if (!rig) return;
+      rig.composer.setSize(nextW, nextH);
+      rig.bloomPass.resolution.set(Math.max(1, Math.floor(nextW / 2)), Math.max(1, Math.floor(nextH / 2)));
     },
     dispose() {
-      bloomPass.dispose();
-      filmicPass.dispose();
-      outputPass.dispose();
-      composer.dispose();
+      if (!rig) return;
+      rig.bloomPass.dispose();
+      rig.filmicPass.dispose();
+      rig.outputPass.dispose();
+      rig.composer.dispose();
+      rig = null;
     },
   };
 }

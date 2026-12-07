@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { computeKeplerPoint } from '../../data/keplerOrbit';
+import { computeKeplerPoint } from '../../astronomy/keplerOrbit';
 
 const ORBIT_VERT = /* glsl */ `
   attribute float aAngle;
@@ -28,7 +28,7 @@ const ORBIT_FRAG = /* glsl */ `
   }
 `;
 
-export function createOrbitTrailMaterial(accentHex: string): THREE.ShaderMaterial {
+function createOrbitTrailMaterial(accentHex: string): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
     vertexShader: ORBIT_VERT,
     fragmentShader: ORBIT_FRAG,

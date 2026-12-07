@@ -1,4 +1,4 @@
-import { raDecToCartesian } from './j2000Projection';
+import { raDecToCartesian } from '../astronomy/j2000Projection';
 import type { ObservatoryStar } from './observatoryCatalog';
 
 export const CONSTELLATION_STARS: ObservatoryStar[] = [

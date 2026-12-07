@@ -1,4 +1,5 @@
 import type { SpectralKey } from '../../data/celestialCatalog';
+import { getSharedAudioContext } from './audioContextPool';
 
 const SPECTRAL_HZ: Record<SpectralKey, number> = {
   O: 587.33, // D5
@@ -8,21 +9,8 @@ const SPECTRAL_HZ: Record<SpectralKey, number> = {
   M: 329.63, // E4
 };
 
-let sharedAudioCtx: AudioContext | null = null;
-
-function getAudioContext(): AudioContext | null {
-  if (typeof window === 'undefined') return null;
-  const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-  if (!Ctor) return null;
-  if (!sharedAudioCtx) sharedAudioCtx = new Ctor();
-  if (sharedAudioCtx.state === 'suspended') {
-    sharedAudioCtx.resume().catch(() => {});
-  }
-  return sharedAudioCtx;
-}
-
 export function playResonanceChime(spectral: SpectralKey = 'G'): void {
-  const ctx = getAudioContext();
+  const ctx = getSharedAudioContext();
   if (!ctx) return;
 
   const now = ctx.currentTime;

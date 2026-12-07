@@ -1,16 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { DocsShell } from './components/docs/DocsShell';
-import { BottomControlDock } from './components/ortium/BottomControlDock';
-import { CoordinateSearchModal } from './components/ortium/CoordinateSearchModal';
-import { IgniteStarModal } from './components/ortium/IgniteStarModal';
-import { OrtiumCanvasStage } from './components/ortium/OrtiumCanvasStage';
-import { PhotoModeModal } from './components/ortium/PhotoModeModal';
-import { ScaleComparatorModal } from './components/ortium/ScaleComparatorModal';
-import { ShareCardModal } from './components/ortium/ShareCardModal';
-import { TopNavBar, type TopNavView } from './components/ortium/TopNavBar';
-import { VaultErrorBanner } from './components/ortium/VaultErrorBanner';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BottomControlDock } from './components/hud/BottomControlDock';
+import { OrtiumCanvasStage } from './components/hud/OrtiumCanvasStage';
+import { TopNavBar, type TopNavView } from './components/hud/TopNavBar';
+import { VaultErrorBanner } from './components/hud/VaultErrorBanner';
 import type { SpectralKey } from './data/celestialCatalog';
-import { computePlanetHeliocentricAngles, formatUtcEphemerisDate, parseIsoUtcDate, toIsoDateInput } from './data/ephemerisJ2000';
+import { computePlanetHeliocentricAngles, formatUtcEphemerisDate, parseIsoUtcDate, toIsoDateInput } from './astronomy/ephemerisJ2000';
 import { playResonanceChime } from './engine/audio/resonanceAudio';
 import { playOpticalTransition } from './engine/audio/spaceAmbienceAudio';
 import type { RawSnapshotPayload } from './engine/captureSnapshot';
@@ -24,6 +18,13 @@ import { useSpaceAmbience } from './hooks/useSpaceAmbience';
 import { useVaultState } from './hooks/useVaultState';
 import { parseInitialDeepLink, syncUrlToSelection } from './utils/deepLinks';
 import { pickDriftTarget } from './utils/targetLabels';
+
+const DocsShell = lazy(() => import('./components/docs/DocsShell').then((m) => ({ default: m.DocsShell })));
+const IgniteStarModal = lazy(() => import('./components/modals/IgniteStarModal').then((m) => ({ default: m.IgniteStarModal })));
+const CoordinateSearchModal = lazy(() => import('./components/modals/CoordinateSearchModal').then((m) => ({ default: m.CoordinateSearchModal })));
+const ShareCardModal = lazy(() => import('./components/modals/ShareCardModal').then((m) => ({ default: m.ShareCardModal })));
+const PhotoModeModal = lazy(() => import('./components/modals/PhotoModeModal').then((m) => ({ default: m.PhotoModeModal })));
+const ScaleComparatorModal = lazy(() => import('./components/modals/ScaleComparatorModal').then((m) => ({ default: m.ScaleComparatorModal })));
 
 export default function App() {
   const initialLink = useMemo(() => parseInitialDeepLink(), []);
@@ -83,11 +84,7 @@ export default function App() {
     hud.setActiveModal('photo');
   }, [hud]);
 
-  const handleCloseModal = useCallback(() => {
-    if (hud.activeModal === 'photo') setSnapshot(null);
-    hud.closeModal();
-  }, [hud]);
-
+  const handleCloseModal = useCallback(() => { if (hud.activeModal === 'photo') setSnapshot(null); hud.closeModal(); }, [hud]);
   const handleChangeView = useCallback((nextView: TopNavView) => {
     tour.stopTour();
     if (nextView === 'docs') { setDocsOpen(true); return; }
@@ -112,17 +109,9 @@ export default function App() {
     return created;
   }, [hud.audioEnabled, tour, vault]);
 
-  const handleReport = useCallback(async (star: VaultStarDTO) => {
-    if (await vault.reportStar(star.id)) handleSelectTarget(null);
-  }, [vault, handleSelectTarget]);
-
-  const handleDelete = useCallback(async (star: VaultStarDTO) => {
-    if (await vault.removeOwnStar(star.id)) handleSelectTarget(null);
-  }, [vault, handleSelectTarget]);
-
-  const handleResetCamera = useCallback(() => {
-    tour.stopTour(); setSelected(null); syncUrlToSelection(null); engineRef.current?.resetCamera();
-  }, [tour]);
+  const handleReport = useCallback(async (star: VaultStarDTO) => { if (await vault.reportStar(star.id)) handleSelectTarget(null); }, [vault, handleSelectTarget]);
+  const handleDelete = useCallback(async (star: VaultStarDTO) => { if (await vault.removeOwnStar(star.id)) handleSelectTarget(null); }, [vault, handleSelectTarget]);
+  const handleResetCamera = useCallback(() => { tour.stopTour(); setSelected(null); syncUrlToSelection(null); engineRef.current?.resetCamera(); }, [tour]);
 
   useOrtiumShortcuts({
     enabled: hud.activeModal === null && !docsOpen,
@@ -139,7 +128,11 @@ export default function App() {
   });
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[var(--mr-bg-canvas)] text-[var(--mr-text-primary)]">
+    <div className="relative h-dvh w-screen overflow-hidden bg-[var(--mr-bg-canvas)] text-[var(--mr-text-primary)]">
+      <div className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+        {vault.feedback ?? ''}
+      </div>
+
       {(!hud.zenMode || docsOpen) && (
         <TopNavBar
           activeView={docsOpen ? 'docs' : activeMode}
@@ -170,7 +163,9 @@ export default function App() {
 
         {docsOpen ? (
           <div className="relative z-10 h-full w-full">
-            <DocsShell vaultStarCount={vault.stars.length} onEnterMode={handleChangeView} onFocusBody={handleSelectTarget} />
+            <Suspense fallback={null}>
+              <DocsShell vaultStarCount={vault.stars.length} onEnterMode={handleChangeView} onFocusBody={handleSelectTarget} />
+            </Suspense>
           </div>
         ) : (
           <BottomControlDock
@@ -186,29 +181,30 @@ export default function App() {
         )}
       </main>
 
-      <IgniteStarModal
-        open={hud.activeModal === 'ignite'} quota={vault.quota}
-        submitting={vault.busyAction} error={vault.submitError}
-        onClose={handleCloseModal} onSubmit={handleIgniteSubmit}
-        onFocusTodayStar={(id) => handleSelectTarget({ kind: 'vault-star', id })}
-      />
-      <CoordinateSearchModal
-        open={hud.activeModal === 'search'} vaultStars={vault.stars}
-        onClose={handleCloseModal} onSelect={handleSelectTarget}
-      />
-      <ShareCardModal
-        open={hud.activeModal === 'share'} selected={selected}
-        vaultStars={vault.stars} onClose={handleCloseModal}
-      />
-      <PhotoModeModal
-        open={hud.activeModal === 'photo'} snapshot={snapshot} mode={activeMode}
-        selected={selected} vaultStars={vault.stars} ephemerisDate={hud.ephemerisDate}
-        onClose={handleCloseModal}
-      />
-      <ScaleComparatorModal
-        open={hud.activeModal === 'compare'} initialLeftId={hud.compareBodyId}
-        onClose={handleCloseModal}
-      />
+      <Suspense fallback={null}>
+        {hud.activeModal === 'ignite' && (
+          <IgniteStarModal
+            open quota={vault.quota} submitting={vault.busyAction} error={vault.submitError}
+            onClose={handleCloseModal} onSubmit={handleIgniteSubmit}
+            onFocusTodayStar={(id) => handleSelectTarget({ kind: 'vault-star', id })}
+          />
+        )}
+        {hud.activeModal === 'search' && (
+          <CoordinateSearchModal open vaultStars={vault.stars} onClose={handleCloseModal} onSelect={handleSelectTarget} />
+        )}
+        {hud.activeModal === 'share' && (
+          <ShareCardModal open selected={selected} vaultStars={vault.stars} onClose={handleCloseModal} />
+        )}
+        {hud.activeModal === 'photo' && (
+          <PhotoModeModal
+            open snapshot={snapshot} mode={activeMode} selected={selected}
+            vaultStars={vault.stars} ephemerisDate={hud.ephemerisDate} onClose={handleCloseModal}
+          />
+        )}
+        {hud.activeModal === 'compare' && (
+          <ScaleComparatorModal open initialLeftId={hud.compareBodyId} onClose={handleCloseModal} />
+        )}
+      </Suspense>
     </div>
   );
 }

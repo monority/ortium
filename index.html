@@ -2,25 +2,34 @@
 <html lang="en" class="dark" data-theme="oled">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>ORTIUM — 3D Celestial Observatory</title>
     <meta
       name="description"
       content="ORTIUM is an interactive 3D celestial observatory featuring a J2000 starfield, volumetric deep-sky objects, the Solar System, and a shared Star Vault."
     />
+    <meta property="og:site_name" content="ORTIUM" />
     <meta property="og:title" content="ORTIUM — 3D Celestial Observatory" />
     <meta
       property="og:description"
       content="ORTIUM is an interactive 3D celestial observatory featuring a J2000 starfield, volumetric deep-sky objects, the Solar System, and a shared Star Vault."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="fr_FR" />
     <meta property="og:image" content="/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="ORTIUM — 3D Celestial Observatory" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ORTIUM — 3D Celestial Observatory" />
+    <meta
+      name="twitter:description"
+      content="Explore a J2000 3D starfield, Messier nebulae, live Keplerian planetary orbits, 3D spacecraft, and a shared Star Vault."
+    />
     <meta name="twitter:image" content="/og-image.png" />
     <meta name="theme-color" content="#050608" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" href="/icon.png" />
     <link rel="apple-touch-icon" href="/icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -29,8 +38,24 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "ORTIUM — 3D Celestial Observatory",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "All",
+        "inLanguage": ["en", "fr"],
+        "description": "Interactive 3D celestial observatory featuring a J2000 starfield, volumetric deep-sky objects, live Keplerian planetary orbits, 3D spacecraft, and a shared Star Vault.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
   </head>
-  <body class="bg-[#050608] text-[#ECEFF4] antialiased selection:bg-[#E2B979]/25 selection:text-[#ECEFF4]">
+  <body class="bg-[var(--mr-bg-canvas)] text-[var(--mr-text-primary)] antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

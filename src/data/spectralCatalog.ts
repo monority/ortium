@@ -1,5 +1,7 @@
 export type SpectralKey = 'O' | 'A' | 'G' | 'K' | 'M';
 
+export const SPECTRAL_ORDER: readonly SpectralKey[] = ['O', 'A', 'G', 'K', 'M'];
+
 export type PhotospherePreset =
   | 'supergiant-red'
   | 'giant-orange'

@@ -1,10 +1,11 @@
-import { SHORTCUT_DOCS, VAULT_API_DOCS } from '../../data/docsCatalog';
+import { useDocsI18n } from '../../i18n/useDocsI18n';
 import { CodeBlock } from '../../ui/CodeBlock';
 import { Kbd } from '../../ui/Kbd';
 import { Surface } from '../../ui/Surface';
 
 const IGNITE_EXAMPLE = `POST /api/vault/stars
 Content-Type: application/json
+X-Requested-With: ORTIUM
 
 {
   "title": "For Vega, North of Silence",
@@ -12,47 +13,31 @@ Content-Type: application/json
   "spectralClass": "A"
 }`;
 
-const ARCHITECTURE_LAYERS = [
-  {
-    layer: 'src/engine/*',
-    role: 'Pure Three.js runtime — SceneRig, CameraController, CinemaPipeline, GLSL shaders, DOM LabelProjector.',
-  },
-  {
-    layer: 'src/data/*',
-    role: 'Decoupled astronomical catalogs — spectral, observatory, solar, deep-sky, and docs specifications.',
-  },
-  {
-    layer: 'src/ui/*',
-    role: 'Reusable Monority UI primitives — Button, Surface, Dialog, SegmentedTabs, CodeBlock, Kbd, TokenSwatch.',
-  },
-  {
-    layer: 'src/components/ortium/*',
-    role: 'Viewport HUD, inspectors, search, sharing modal, and navigation built on Monority UI primitives.',
-  },
-  {
-    layer: 'server/*',
-    role: 'Express REST API, file-backed Vault persistence, UTC quota guard, and harmonic luminosity scoring.',
-  },
+const LAYER_PATHS = [
+  'src/astronomy/*',
+  'src/engine/scene/{observatory,solar,spacecraft,vault}/*',
+  'src/components/{hud,inspectors,modals,docs}/* · src/i18n/*',
+  'server/*',
 ];
 
 export function ReferenceSection() {
+  const { modals, docsCopy, docsCatalog } = useDocsI18n();
+  const copy = docsCopy.reference;
+
   return (
     <div className="space-y-14">
       <section id="ref-api" className="scroll-mt-24">
-        <p className="font-mono text-xs text-[var(--mr-accent-solid)]">
-          Reference · API & Ergonomics
-        </p>
+        <p className="font-mono text-xs text-[var(--mr-accent-solid)]">{copy.kicker}</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--mr-text-primary)]">
-          Vault API & Controls
+          {copy.title}
         </h1>
         <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[var(--mr-text-secondary)]">
-          The Community Vault is backed by a lightweight Express JSON store enforcing one star
-          ignition per client token per UTC day, plus real-time resonance scoring and moderation.
+          {copy.intro}
         </p>
 
         <div className="mt-6 overflow-hidden rounded-[6px] border border-[var(--mr-border-subtle)] bg-[var(--mr-bg-sunken)]">
           <div className="divide-y divide-[var(--mr-border-subtle)]">
-            {VAULT_API_DOCS.map((endpoint) => (
+            {docsCatalog.vaultApi.map((endpoint) => (
               <div
                 key={`${endpoint.method}-${endpoint.path}`}
                 className="grid grid-cols-1 gap-1.5 px-4 py-3.5 sm:grid-cols-[72px_1.2fr_1.6fr] sm:items-center sm:gap-4"
@@ -71,8 +56,16 @@ export function ReferenceSection() {
           </div>
         </div>
 
-        <div className="mt-6">
-          <CodeBlock title="Ignite Star Payload" language="HTTP" code={IGNITE_EXAMPLE} />
+        <p className="mt-3 font-mono text-[11px] text-[var(--mr-text-tertiary)]">{copy.apiNote}</p>
+
+        <div className="mt-5">
+          <CodeBlock
+            title="POST /api/vault/stars"
+            language="HTTP"
+            code={IGNITE_EXAMPLE}
+            copyLabel={modals.share.copy}
+            copiedLabel={modals.share.copied}
+          />
         </div>
       </section>
 
@@ -81,16 +74,12 @@ export function ReferenceSection() {
         className="scroll-mt-24 border-t border-[var(--mr-border-subtle)] pt-10"
       >
         <h2 className="text-xl font-semibold tracking-tight text-[var(--mr-text-primary)]">
-          Keyboard & Camera
+          {copy.shortcutsHeading}
         </h2>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--mr-text-secondary)]">
-          Keyboard shortcuts activate inside the 3D viewport and suspend automatically whenever a
-          modal dialog or the Docs view is active.
-        </p>
 
         <div className="mt-5 overflow-hidden rounded-[6px] border border-[var(--mr-border-subtle)] bg-[var(--mr-bg-sunken)]">
           <div className="divide-y divide-[var(--mr-border-subtle)]">
-            {SHORTCUT_DOCS.map((shortcut) => (
+            {docsCatalog.shortcuts.map((shortcut) => (
               <div
                 key={shortcut.action}
                 className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
@@ -117,25 +106,29 @@ export function ReferenceSection() {
         className="scroll-mt-24 border-t border-[var(--mr-border-subtle)] pt-10"
       >
         <h2 className="text-xl font-semibold tracking-tight text-[var(--mr-text-primary)]">
-          Module Boundaries
+          {copy.architectureHeading}
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--mr-text-secondary)]">
-          Rendering, astronomical data, UI primitives, and server routes are kept strictly separated
-          so each layer stays small and independent.
+          {copy.architectureBody}
         </p>
 
         <div className="mt-5 grid gap-3">
-          {ARCHITECTURE_LAYERS.map((entry) => (
+          {copy.boundaries.map((entry, idx) => (
             <Surface
-              key={entry.layer}
+              key={entry.title}
               elevation="surface"
               className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6"
             >
-              <span className="shrink-0 font-mono text-xs text-[var(--mr-accent-solid)]">
-                {entry.layer}
-              </span>
+              <div className="shrink-0">
+                <p className="font-mono text-xs text-[var(--mr-accent-solid)]">
+                  {LAYER_PATHS[idx] ?? entry.title}
+                </p>
+                <p className="mt-0.5 text-xs font-medium text-[var(--mr-text-primary)]">
+                  {entry.title}
+                </p>
+              </div>
               <span className="text-xs leading-relaxed text-[var(--mr-text-secondary)] sm:text-right">
-                {entry.role}
+                {entry.body}
               </span>
             </Surface>
           ))}

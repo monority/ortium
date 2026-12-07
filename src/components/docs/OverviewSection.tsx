@@ -1,8 +1,8 @@
 import { ArrowUpRight } from 'lucide-react';
-import { OBSERVATORY_STARS, SOLAR_PLANETS } from '../../data/celestialCatalog';
+import { OBSERVATORY_STARS, SOLAR_PLANETS, SPACECRAFT_CATALOG } from '../../data/celestialCatalog';
 import { DEEP_SKY_OBJECTS } from '../../data/deepSkyCatalog';
-import { REALM_DOCS } from '../../data/docsCatalog';
 import type { OrtiumMode } from '../../engine/types';
+import { useDocsI18n } from '../../i18n/useDocsI18n';
 import { Button } from '../../ui/Button';
 import { Callout } from '../../ui/Callout';
 import { Surface } from '../../ui/Surface';
@@ -16,39 +16,39 @@ export function OverviewSection({
   vaultStarCount,
   onEnterMode,
 }: OverviewSectionProps) {
+  const { docsCopy, docsCatalog } = useDocsI18n();
+  const copy = docsCopy.overview;
+
   const stats = [
-    { label: 'Catalog Stars', value: String(OBSERVATORY_STARS.length), note: 'Hipparcos J2000' },
-    { label: 'Solar Bodies', value: String(SOLAR_PLANETS.length + 1), note: 'Sol + 8 planets' },
-    { label: 'Deep-Sky Objects', value: String(DEEP_SKY_OBJECTS.length), note: '3D volumetric' },
-    { label: 'Vault Stars', value: String(vaultStarCount), note: 'Live community' },
+    { label: copy.statStars, value: String(OBSERVATORY_STARS.length), note: copy.statStarsNote },
+    { label: copy.statSolar, value: String(SOLAR_PLANETS.length + SPACECRAFT_CATALOG.length + 1), note: copy.statSolarNote },
+    { label: copy.statDeepSky, value: String(DEEP_SKY_OBJECTS.length), note: copy.statDeepSkyNote },
+    { label: copy.statVault, value: String(vaultStarCount), note: copy.statVaultNote },
   ];
 
   return (
     <div className="space-y-14">
       <section id="overview-intro" className="scroll-mt-24">
-        <p className="font-mono text-xs text-[var(--mr-accent-solid)]">
-          Introduction · Presentation
-        </p>
+        <p className="font-mono text-xs text-[var(--mr-accent-solid)]">{copy.kicker}</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-[var(--mr-text-primary)] sm:text-4xl">
-          ORTIUM Celestial Observatory
+          {copy.title}
         </h1>
         <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[var(--mr-text-secondary)]">
-          An interactive WebGL observatory built with{' '}
-          <span className="text-[var(--mr-text-primary)]">Monority UI</span> — pairing
-          magnitude-calibrated starlight and 3D planetary optics with a shared constellation vault
-          where visitors can leave one star per day.
+          {copy.introBefore}
+          <span className="text-[var(--mr-text-primary)]">Monority UI</span>
+          {copy.introAfter}
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-2.5">
           <Button variant="primary" size="md" onClick={() => onEnterMode('observatory')}>
-            Enter 3D Observatory
+            {copy.enterObservatory}
             <ArrowUpRight className="h-3.5 w-3.5" />
           </Button>
           <Button variant="outline" size="md" onClick={() => onEnterMode('system')}>
-            Explore Solar System
+            {copy.exploreSystem}
           </Button>
           <Button variant="ghost" size="md" onClick={() => onEnterMode('vault')}>
-            Open Community Vault
+            {copy.openVault}
           </Button>
         </div>
 
@@ -72,19 +72,18 @@ export function OverviewSection({
         className="scroll-mt-24 border-t border-[var(--mr-border-subtle)] pt-10"
       >
         <h2 className="text-xl font-semibold tracking-tight text-[var(--mr-text-primary)]">
-          Three Realms
+          {copy.realmsHeading}
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-[var(--mr-text-secondary)]">
-          ORTIUM separates deep-sky astronomy, heliocentric orbital mechanics, and social star
-          preservation into three dedicated 3D realms sharing one damped camera rig.
+          {copy.realmsIntro}
         </p>
 
         <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {REALM_DOCS.map((realm) => (
+          {docsCatalog.realms.map((realm) => (
             <Surface key={realm.mode} elevation="surface" className="flex flex-col justify-between p-5">
               <div>
                 <p className="font-mono text-[11px] text-[var(--mr-text-tertiary)]">
-                  {realm.index}. Realm
+                  {realm.index}. {copy.realmSuffix}
                 </p>
                 <h3 className="mt-2 text-base font-semibold text-[var(--mr-text-primary)]">
                   {realm.title}
@@ -112,19 +111,11 @@ export function OverviewSection({
         className="scroll-mt-24 border-t border-[var(--mr-border-subtle)] pt-10"
       >
         <h2 className="text-xl font-semibold tracking-tight text-[var(--mr-text-primary)]">
-          Design Tenets
+          {copy.tenetsHeading}
         </h2>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
-          <Callout title="No signal. No loss.">
-            Every surface, hairline, and label exists to serve spatial orientation. When the
-            camera orbits, React performs zero re-renders and all 3D overlays project directly to
-            DOM transforms.
-          </Callout>
-          <Callout title="Photometric Honesty">
-            Stars are differentiated simultaneously by apparent magnitude, blackbody spectral tint,
-            surface granulation class, and 4-point optical diffraction spikes — never uniform white
-            dots.
-          </Callout>
+          <Callout title={copy.tenet1Title}>{copy.tenet1Body}</Callout>
+          <Callout title={copy.tenet2Title}>{copy.tenet2Body}</Callout>
         </div>
       </section>
     </div>

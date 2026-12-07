@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { toIsoDateInput } from '../data/ephemerisJ2000';
+import { toIsoDateInput } from '../astronomy/ephemerisJ2000';
 import type { GraphicsQuality, ObservatoryFilter } from '../engine/types';
 
 type ActiveModal = 'ignite' | 'search' | 'share' | 'photo' | 'compare' | null;
