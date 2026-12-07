@@ -16,7 +16,7 @@ interface StellarAstrophysicsPanelProps {
 }
 
 export function StellarAstrophysicsPanel({ star }: StellarAstrophysicsPanelProps) {
-  const { locale, modals } = useI18n();
+  const { modals } = useI18n();
   const ins = modals.inspectors;
   const sx = mapTempX(star.tempKelvin);
   const sy = mapLumY(star.luminositySolar);
@@ -89,7 +89,7 @@ export function StellarAstrophysicsPanel({ star }: StellarAstrophysicsPanelProps
       <div className="flex items-center justify-between gap-3 border border-[var(--mr-border-subtle)] bg-[var(--mr-bg-sunken)] px-2.5 py-2">
         <div className="min-w-0">
           <div className="font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--mr-text-tertiary)]">
-            {locale === 'fr' ? `Rayon vs ${ins.sol}` : `Scale vs ${ins.sol}`}
+            {ins.scaleVsSol}
           </div>
           <div className="mt-0.5 font-mono text-[11px] tabular-nums text-[var(--mr-text-primary)]">
             {formatSolarMetric(star.radiusSolar, 'R☉')}

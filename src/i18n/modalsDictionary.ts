@@ -32,6 +32,10 @@ export interface ModalsDictionary {
     report: string;
     extinguish: string;
     vaultStar: string;
+    classLabel: string;
+    agency: string;
+    scaleVsSol: string;
+    none: string;
     surfaceTemp: string;
     hrPosition: string;
     phenomena: Record<string, string>;
@@ -50,9 +54,11 @@ export interface ModalsDictionary {
     locateToday: string;
     starTitleLabel: string;
     starTitlePlaceholder: string;
+    optional: string;
     messageLabel: string;
     messagePlaceholder: string;
     spectralLabel: string;
+    classShort: string;
     cancel: string;
     submit: string;
     submitting: string;
@@ -96,6 +102,7 @@ export interface ModalsDictionary {
     bodyB: string;
     equalSize: string;
     largerThan: string;
+    metricColumn: string;
     metricDiameter: string;
     metricMass: string;
     metricGravity: string;

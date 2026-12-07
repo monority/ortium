@@ -64,9 +64,9 @@ const NAV_GROUPS_FR: DocsNavGroup[] = [
     items: [{
       id: 'reference',
       label: 'API & Contrôles',
-      subtitle: 'Contrat REST de la Voûte, quota quotidien et raccourcis clavier.',
+      subtitle: 'API REST du Sanctuaire, quota quotidien et raccourcis clavier.',
       anchors: [
-        { id: 'ref-api', label: 'API REST Voûte' },
+        { id: 'ref-api', label: 'API REST Sanctuaire' },
         { id: 'ref-shortcuts', label: 'Clavier & Caméra' },
         { id: 'ref-architecture', label: 'Architecture' },
       ],
@@ -87,17 +87,17 @@ const REALM_DOCS_FR: RealmDocItem[] = [
     mode: 'system',
     index: '02',
     title: 'Système Solaire',
-    summary: 'Système héliocentrique avec orbites képlériennes elliptiques, aurores polaires, sondes 3D ISS / JWST / Voyager 1, 10 lunes, 1P/Halley et ceinture de Kuiper.',
+    summary: 'Système héliocentrique avec orbites képlériennes elliptiques, aurores polaires, sondes 3D ISS / JWST / Voyager 1, 10 lunes, comète de Halley et ceinture de Kuiper.',
     detail: 'Vent solaire et lumière zodiacale, 9 mondes, 3 sondes PBR multi-pièces, aurores polaires GLSL, sélecteur de date J2000 et Comparateur d’échelles.',
     cta: 'Ouvrir le Système',
   },
   {
     mode: 'vault',
     index: '03',
-    title: 'Voûte Communautaire',
-    summary: 'Constellation partagée persistante avec rendu hybride LOD optique/photosphère, Visite Cosmique et résonance spatiale Web Audio.',
+    title: 'Sanctuaire',
+    summary: 'Constellation partagée persistante avec rendu 3D haute précision, Visite Cosmique et ambiance spatiale Web Audio.',
     detail: 'Sessions signées HttpOnly, quota d’une étoile par jour UTC, spirale à angle d’or et champ stellaire stéréoscopique.',
-    cta: 'Ouvrir la Voûte',
+    cta: 'Ouvrir le Sanctuaire',
   },
 ];
 
@@ -105,7 +105,7 @@ const SHADER_PIPELINE_FR: ShaderPassDoc[] = [
   {
     layer: 'Photosphère stellaire & LOD hybride',
     technique: 'Bruit Simplex 3D + assombrissement centre-bord',
-    purpose: 'Granulation convective animée en gros plan pour les étoiles du catalogue, binaires et étoiles de la Voûte.',
+    purpose: 'Granulation de surface animée en gros plan pour les étoiles du catalogue, les binaires et le Sanctuaire.',
   },
   {
     layer: 'Nébuleuses 3D & Lentille gravitationnelle',
@@ -132,9 +132,9 @@ const SPECIMENS_FR: SpecimenJump[] = [
   { label: 'M1 Nébuleuse du Crabe', meta: 'Mag +8,4 · 6 500 al', optics: 'Cage filamentaire 3D de 32 bras, cœur synchrotron et jets de pulsar à 30 Hz', target: { kind: 'deep-sky', id: 'm1-crab' } },
   { label: 'M57 Nébuleuse de la Lyre', meta: 'Mag +8,8 · 2 567 al', optics: 'Tore creux 3D stratifié de 10 000 particules et naine blanche centrale', target: { kind: 'deep-sky', id: 'm57-ring' } },
   { label: 'Lune', meta: '27,32 j · 3 474 km · Terre', optics: 'Sphère lunaire sélectionnable avec ombre d’éclipse terrestre cuivrée', target: { kind: 'moon', id: 'moon' } },
-  { label: '1P/Halley', meta: '75,3 ans · Comète périodique', optics: 'Ellipse inclinée avec queue ionique anti-solaire et queue de poussières dorée', target: { kind: 'comet', id: 'halley' } },
-  { label: 'James Webb (JWST)', meta: 'Point L2 · 1,5M km', optics: 'Pare-soleil Kapton 5 couches et miroir primaire doré à 18 hexagones biseautés', target: { kind: 'spacecraft', id: 'jwst' } },
-  { label: 'Pluton', meta: '39,48 UA · Binaire Kuiper', optics: 'Cœur de Tombaugh Regio, compagnon Charon et ceinture de Kuiper', target: { kind: 'planet', id: 'pluto' } },
+  { label: 'Comète de Halley', meta: '75,3 ans · Comète célèbre', optics: 'Ellipse inclinée avec queue ionique anti-solaire et queue de poussières dorée', target: { kind: 'comet', id: 'halley' } },
+  { label: 'James Webb (JWST)', meta: 'Point L2 · 1,5 M km', optics: 'Pare-soleil Kapton 5 couches et miroir primaire doré à 18 hexagones biseautés', target: { kind: 'spacecraft', id: 'jwst' } },
+  { label: 'Pluton', meta: '5,9 Md km · Planète naine', optics: 'Cœur de Tombaugh Regio, compagnon Charon et ceinture de Kuiper', target: { kind: 'planet', id: 'pluto' } },
 ];
 
 const TOKEN_ROLES_FR: Record<string, string> = {
@@ -151,7 +151,7 @@ const TOKEN_ROLES_FR: Record<string, string> = {
 };
 
 const VAULT_API_FR: ApiEndpointDoc[] = [
-  { method: 'GET', path: '/api/vault/stars', summary: 'Retourne les étoiles visibles de la Voûte, émet un cookie signé HttpOnly et indique le quota UTC du jour.' },
+  { method: 'GET', path: '/api/vault/stars', summary: 'Retourne les étoiles visibles du Sanctuaire, émet un cookie signé HttpOnly et indique le quota UTC du jour.' },
   { method: 'POST', path: '/api/vault/stars', summary: 'Allume une étoile par observateur et par jour UTC avec validation serveur et contrôle d’origine.' },
   { method: 'POST', path: '/api/vault/stars/:id/resonate', summary: 'Incrémente les résonances avec délai anti-spam et ravive la luminosité optique.' },
   { method: 'POST', path: '/api/vault/stars/:id/report', summary: 'Signale une entrée inappropriée pour mise en quarantaine automatique.' },

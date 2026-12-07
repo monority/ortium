@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, it } from 'node:test';
 import { CONSTELLATION_GROUPS } from '../src/data/constellationGroups';
 import { DEEP_SKY_OBJECTS } from '../src/data/deepSkyCatalog';
@@ -68,8 +70,10 @@ describe('Bilingual FR/EN i18n parity & catalog localization', () => {
   });
 
   it('localizes Sol, all 9 planets, all 10 moons, Halley, all 3 spacecraft, all 7 DSOs, and all 22 constellations', () => {
+    assert.equal(SOL_BODY.name, 'Sun');
     assert.equal(localizeSol(SOL_BODY, 'fr').name, 'Soleil');
-    assert.equal(localizeComet(HALLEY_COMET, 'fr').name, '1P/Halley');
+    assert.equal(HALLEY_COMET.name, 'Halley’s Comet');
+    assert.equal(localizeComet(HALLEY_COMET, 'fr').name, 'Comète de Halley');
 
     for (const p of SOLAR_PLANETS) {
       const fr = localizePlanet(p, 'fr');
@@ -95,5 +99,27 @@ describe('Bilingual FR/EN i18n parity & catalog localization', () => {
       assert.ok(localizeSpectralLabel(key, 'fr').startsWith('Classe '));
     }
     assert.equal(localizeStar(OBSERVATORY_STARS[0], 'fr').constellation, 'Grand Chien');
+  });
+
+  it('keeps all component copy centralized in src/i18n with zero inline locale ternaries', () => {
+    const componentsDir = path.resolve(process.cwd(), 'src/components');
+    const violations: string[] = [];
+
+    const walk = (dir: string) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) {
+          walk(full);
+        } else if (entry.name.endsWith('.tsx') || entry.name.endsWith('.ts')) {
+          const content = fs.readFileSync(full, 'utf8');
+          if (/locale\s*===?\s*['"](?:fr|en)['"]\s*\?/.test(content)) {
+            violations.push(path.relative(process.cwd(), full));
+          }
+        }
+      }
+    };
+
+    walk(componentsDir);
+    assert.deepEqual(violations, [], `Found inline locale ternaries in: ${violations.join(', ')}`);
   });
 });

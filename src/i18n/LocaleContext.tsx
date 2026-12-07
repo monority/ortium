@@ -14,7 +14,7 @@ const DOCUMENT_META: Record<Locale, { title: string; description: string }> = {
   fr: {
     title: 'ORTIUM — Observatoire Céleste 3D',
     description:
-      'ORTIUM est un observatoire céleste 3D interactif réunissant une voûte J2000, des objets du ciel profond, le Système Solaire et un Vault communautaire.',
+      'ORTIUM est un observatoire céleste 3D interactif réunissant un ciel étoilé J2000, des nébuleuses en 3D, le Système Solaire et un Sanctuaire stellaire partagé.',
   },
 };
 

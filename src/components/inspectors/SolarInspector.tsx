@@ -59,9 +59,11 @@ export function SolarInspector({ planet: rawPlanet, onSelectTarget, onCompare, o
             </div>
             <div>
               <dt className="text-[10px] uppercase tracking-[0.12em] text-[var(--mr-text-tertiary)]">
-                e · {ins.moons}
+                {ins.moons}
               </dt>
-              <dd className="mt-0.5 text-[var(--mr-text-primary)]">e={planet.eccentricity.toFixed(3)} · {planet.moons}</dd>
+              <dd className="mt-0.5 text-[var(--mr-text-primary)]">
+                {planet.moons > 0 ? planet.moons : ins.none}
+              </dd>
             </div>
           </>
         )}

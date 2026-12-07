@@ -36,7 +36,7 @@ export function IgniteStarModal({
   onSubmit,
   onFocusTodayStar,
 }: IgniteStarModalProps) {
-  const { locale, modals } = useI18n();
+  const { modals } = useI18n();
   const copy = modals.ignite;
   const [title, setTitle] = useState('');
   const [message, setMessage] = useState('');
@@ -103,7 +103,7 @@ export function IgniteStarModal({
             id="ortium-star-title"
             label={copy.starTitleLabel}
             optional
-            optionalLabel={locale === 'fr' ? '(optionnel)' : '(optional)'}
+            optionalLabel={copy.optional}
             counter={`${title.length}/48`}
           >
             <Input
@@ -141,7 +141,7 @@ export function IgniteStarModal({
                 >
                   <SpectralDot spectral={key} />
                   <span className="font-mono text-[11px] font-semibold">
-                    {locale === 'fr' ? `Cl. ${key}` : `Class ${key}`}
+                    {`${copy.classShort} ${key}`}
                   </span>
                 </ChoiceTile>
               ))}

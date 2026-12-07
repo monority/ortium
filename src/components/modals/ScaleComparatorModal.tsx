@@ -165,7 +165,7 @@ export function ScaleComparatorModal({
 
         <div className="grid grid-cols-3 gap-x-3 gap-y-1.5 font-mono text-[11px] tabular-nums">
           <span className="text-[10px] uppercase text-[var(--mr-text-tertiary)]">
-            {locale === 'fr' ? 'Mesure' : 'Metric'}
+            {copy.metricColumn}
           </span>
           <span className="text-[10px] uppercase text-[var(--mr-text-secondary)]">{leftBody.name}</span>
           <span className="text-[10px] uppercase text-[var(--mr-text-secondary)]">{rightBody.name}</span>

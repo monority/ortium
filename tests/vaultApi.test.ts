@@ -5,8 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import express from 'express';
+import { compressionMiddleware } from '../server/compression.ts';
 import { parseCookieValue } from '../server/observerCookie.ts';
 import { jsonSyntaxErrorHandler, securityHeadersMiddleware } from '../server/securityHeaders.ts';
+import { TursoVaultStore } from '../server/tursoVaultStore.ts';
 import { createVaultRouter } from '../server/vaultRoutes.ts';
 import { VaultStore } from '../server/vaultStore.ts';
 
@@ -29,7 +31,9 @@ async function startVaultTestServer(): Promise<TestServer> {
   const store = new VaultStore(tmpDir);
   const app = express();
   app.disable('x-powered-by');
+  app.set('trust proxy', 1);
   app.use(securityHeadersMiddleware);
+  app.use(compressionMiddleware);
   app.use(express.json({ limit: '16kb' }));
   app.use(jsonSyntaxErrorHandler);
   app.use('/api/vault', createVaultRouter(store));
@@ -257,5 +261,91 @@ describe('ORTIUM Vault API', () => {
     assert.equal(badIdRes.status, 400);
     const body = await badIdRes.json();
     assert.equal(body.code, 'INVALID_STAR_ID');
+  });
+
+  it('compresses JSON payloads with Brotli and emits HSTS + CSP in production HTTPS mode', async () => {
+    const prevEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      const res = await fetch(`${srv.baseUrl}/api/vault/stars`, {
+        headers: {
+          'Accept-Encoding': 'br, gzip',
+          'X-Forwarded-Proto': 'https',
+        },
+      });
+      assert.equal(res.status, 200);
+      assert.equal(res.headers.get('content-encoding'), 'br');
+      assert.match(res.headers.get('vary') || '', /Accept-Encoding/i);
+      assert.match(res.headers.get('strict-transport-security') || '', /max-age=31536000/);
+      assert.match(res.headers.get('content-security-policy') || '', /default-src 'self'/);
+      assert.equal(res.headers.get('cross-origin-opener-policy'), 'same-origin-allow-popups');
+      const data = await res.json();
+      assert.ok(Array.isArray(data.stars) && data.stars.length >= 6);
+    } finally {
+      process.env.NODE_ENV = prevEnv;
+    }
+  });
+});
+
+describe('TursoVaultStore (real libSQL persistence)', () => {
+  it('bootstraps schema, seeds stars, enforces daily quota even after deletion, and auto-hides on 3 reports', async () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ortium-turso-test-'));
+    const dbUrl = `file:${path.join(tmpDir, 'sanctuary.db')}`;
+    const store = new TursoVaultStore(dbUrl);
+
+    try {
+      const initial = await store.listVisibleStars();
+      assert.ok(initial.length >= 16, 'Expected seeded stars on first bootstrap');
+
+      const created = await store.createStar({
+        title: 'Étoile Turso',
+        message: 'Une trace persistante dans le Sanctuaire.',
+        spectralClass: 'A',
+        observerHash: 'obs-author-1',
+      });
+      assert.ok(created.star && !created.quotaReached);
+      const starId = created.star.id;
+
+      // Second creation same UTC day must be blocked
+      const dup = await store.createStar({
+        title: 'Double',
+        message: 'Tentative de doublon le même jour.',
+        spectralClass: 'G',
+        observerHash: 'obs-author-1',
+      });
+      assert.equal(dup.quotaReached, true);
+      assert.equal(dup.existingId, starId);
+
+      // Resonate increments visit count
+      const resonated = await store.resonate(starId);
+      assert.equal(resonated?.visitCount, 2);
+
+      // Non-author cannot delete
+      assert.equal(await store.deleteOwnStar(starId, 'obs-other'), 'forbidden');
+
+      // Author deletes their star -> daily quota MUST remain claimed (anti-bypass)
+      assert.equal(await store.deleteOwnStar(starId, 'obs-author-1'), 'deleted');
+      const claimAfterDelete = await store.getTodayClaim('obs-author-1');
+      assert.equal(claimAfterDelete.claimed, true);
+      assert.equal(claimAfterDelete.todayStarId, null);
+
+      // Another observer creates a star and receives 3 distinct reports -> auto-hidden
+      const other = await store.createStar({
+        title: 'Signal',
+        message: 'Test de modération communautaire Turso.',
+        spectralClass: 'K',
+        observerHash: 'obs-author-2',
+      });
+      assert.ok(other.star);
+      assert.equal((await store.report(other.star.id, 'rep-1')).hidden, false);
+      assert.equal((await store.report(other.star.id, 'rep-2')).hidden, false);
+      assert.equal((await store.report(other.star.id, 'rep-3')).hidden, true);
+
+      const visibleAfter = await store.listVisibleStars();
+      assert.equal(visibleAfter.some((s) => s.id === other.star?.id), false);
+    } finally {
+      await store.flush();
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
   });
 });

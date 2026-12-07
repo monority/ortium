@@ -28,20 +28,20 @@ export function DesignSystemSection() {
 
   const viewTabs = useMemo<TabOption<'preview' | 'code'>[]>(
     () => [
-      { id: 'preview', label: locale === 'fr' ? 'Aperçu' : 'Preview' },
-      { id: 'code', label: 'Code' },
+      { id: 'preview', label: copy.tabPreview },
+      { id: 'code', label: copy.tabCode },
     ],
-    [locale],
+    [copy.tabPreview, copy.tabCode],
   );
 
   const elevations = useMemo<Array<{ id: SurfaceElevation; note: string }>>(
     () => [
-      { id: 'canvas', note: locale === 'fr' ? 'Fond OLED profond · oklch(0.055)' : 'Base OLED void · oklch(0.055)' },
-      { id: 'sunken', note: locale === 'fr' ? 'Blocs de code & champs · oklch(0.115)' : 'Code blocks & inputs · oklch(0.115)' },
-      { id: 'surface', note: locale === 'fr' ? 'Cartes principales · oklch(0.145)' : 'Primary cards · oklch(0.145)' },
-      { id: 'raised', note: locale === 'fr' ? 'Menus & modales · oklch(0.185)' : 'Popovers & modals · oklch(0.185)' },
+      { id: 'canvas', note: copy.elevations.canvas },
+      { id: 'sunken', note: copy.elevations.sunken },
+      { id: 'surface', note: copy.elevations.surface },
+      { id: 'raised', note: copy.elevations.raised },
     ],
-    [locale],
+    [copy.elevations],
   );
 
   const copyToken = async (variable: string) => {

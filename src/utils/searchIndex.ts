@@ -131,7 +131,7 @@ export function buildSearchIndex(
     title: v.title,
     meta: `${locale === 'fr' ? 'Classe' : 'Class'} ${v.spectralClass} · L ${Math.round(v.luminosity * 100)}%`,
     section: sections.vault,
-    searchBlob: normalizeQuery(`${v.title} ${v.spectralClass} ${sections.vault} vault voute`),
+    searchBlob: normalizeQuery(`${v.title} ${v.spectralClass} ${sections.vault} vault sanctuaire`),
     target: { kind: 'vault-star', id: v.id },
   }));
 

@@ -87,7 +87,7 @@ export function WebGLFallbackView({
               </div>
               <div className="flex items-center justify-between border-t border-[var(--mr-border-subtle)] pt-3">
                 <span className="font-mono text-[11px] text-[var(--mr-text-tertiary)]">
-                  {locale === 'fr' ? 'Classe' : 'Class'} {star.spectralClass} · {star.visitCount} {modals.inspectors.resonances.toLowerCase()}
+                  {modals.inspectors.classLabel} {star.spectralClass} · {star.visitCount} {modals.inspectors.resonances.toLowerCase()}
                 </span>
                 <Button size="xs" variant="outline" onClick={() => onResonate(star.id)}>
                   <Sparkles className="h-3.5 w-3.5" />

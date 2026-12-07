@@ -2,34 +2,23 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { createSeedStars } from './seedStars.ts';
-import type { SpectralKey, StoredVaultStar, VaultStoreData } from './types.ts';
+import {
+  AUTO_HIDE_REPORTS,
+  getNextUtcMidnightIso,
+  getUtcDateKey,
+  MAX_STORED_STARS,
+  MAX_VISIBLE_STARS,
+  randomVaultPosition,
+  type CreateStarParams,
+  type CreateStarResult,
+  type DailyClaimStatus,
+  type IVaultStore,
+} from './storeTypes.ts';
+import type { StoredVaultStar, VaultStoreData } from './types.ts';
+
+export { getNextUtcMidnightIso };
 
 const STORE_VERSION = 2;
-const MAX_VISIBLE_STARS = 250;
-const MAX_STORED_STARS = 1000;
-const AUTO_HIDE_REPORTS = 3;
-
-function getUtcDateKey(date = new Date()): string {
-  return date.toISOString().slice(0, 10);
-}
-
-export function getNextUtcMidnightIso(): string {
-  const now = new Date();
-  return new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0),
-  ).toISOString();
-}
-
-function randomVaultPosition(): { x: number; y: number; z: number } {
-  const theta = 2 * Math.PI * Math.random();
-  const phi = Math.acos(2 * Math.random() - 1);
-  const r = 52 + Math.random() * 92;
-  return {
-    x: Number((r * Math.sin(phi) * Math.cos(theta)).toFixed(2)),
-    y: Number((r * Math.cos(phi) * 0.6).toFixed(2)),
-    z: Number((r * Math.sin(phi) * Math.sin(theta)).toFixed(2)),
-  };
-}
 
 function pruneExpiredClaims(claims: Record<string, string>, todayKey: string): Record<string, string> {
   const pruned: Record<string, string> = {};
@@ -42,11 +31,14 @@ function pruneExpiredClaims(claims: Record<string, string>, todayKey: string): R
 function capStoredStars(stars: StoredVaultStar[]): StoredVaultStar[] {
   if (stars.length <= MAX_STORED_STARS) return stars;
   const seeds = stars.filter((s) => s.isSeed);
-  const userStars = stars.filter((s) => !s.isSeed && !s.hidden).slice(0, Math.max(0, MAX_STORED_STARS - seeds.length));
+  const userStars = stars
+    .filter((s) => !s.isSeed && !s.hidden)
+    .slice(0, Math.max(0, MAX_STORED_STARS - seeds.length));
   return [...userStars, ...seeds];
 }
 
-export class VaultStore {
+export class VaultStore implements IVaultStore {
+  readonly backend = 'json' as const;
   private readonly filePath: string;
   private data: VaultStoreData;
   private writeQueue: Promise<void> = Promise.resolve();
@@ -101,11 +93,17 @@ export class VaultStore {
     return this.writeQueue;
   }
 
-  getTodayClaim(observerHash: string): string | null {
-    return this.data.dailyClaims[`${observerHash}:${getUtcDateKey()}`] ?? null;
+  async getTodayClaim(observerHash: string): Promise<DailyClaimStatus> {
+    const claimKey = `${observerHash}:${getUtcDateKey()}`;
+    if (!(claimKey in this.data.dailyClaims)) {
+      return { claimed: false, todayStarId: null };
+    }
+    const starId = this.data.dailyClaims[claimKey];
+    const stillExists = Boolean(starId && this.data.stars.some((s) => s.id === starId && !s.hidden));
+    return { claimed: true, todayStarId: stillExists ? starId : null };
   }
 
-  listVisibleStars(requestedStarId?: string): StoredVaultStar[] {
+  async listVisibleStars(requestedStarId?: string): Promise<StoredVaultStar[]> {
     const visible = this.data.stars.filter((s) => !s.hidden).slice(0, MAX_VISIBLE_STARS);
     if (requestedStarId && !visible.some((s) => s.id === requestedStarId)) {
       const archived = this.data.stars.find((s) => s.id === requestedStarId && !s.hidden);
@@ -114,16 +112,12 @@ export class VaultStore {
     return visible;
   }
 
-  createStar(params: {
-    title: string;
-    message: string;
-    spectralClass: SpectralKey;
-    observerHash: string;
-  }): { star?: StoredVaultStar; existingId?: string } {
+  async createStar(params: CreateStarParams): Promise<CreateStarResult> {
     const todayKey = getUtcDateKey();
     const claimKey = `${params.observerHash}:${todayKey}`;
-    const existing = this.data.dailyClaims[claimKey];
-    if (existing) return { existingId: existing };
+    if (claimKey in this.data.dailyClaims) {
+      return { quotaReached: true, existingId: this.data.dailyClaims[claimKey] || null };
+    }
 
     const pos = randomVaultPosition();
     const nowIso = new Date().toISOString();
@@ -150,7 +144,7 @@ export class VaultStore {
     return { star };
   }
 
-  resonate(id: string): StoredVaultStar | null {
+  async resonate(id: string): Promise<StoredVaultStar | null> {
     const target = this.data.stars.find((s) => s.id === id && !s.hidden);
     if (!target) return null;
     target.visitCount += 1;
@@ -159,7 +153,7 @@ export class VaultStore {
     return target;
   }
 
-  report(id: string, reporterHash: string): { found: boolean; hidden: boolean } {
+  async report(id: string, reporterHash: string): Promise<{ found: boolean; hidden: boolean }> {
     const target = this.data.stars.find((s) => s.id === id && !s.hidden);
     if (!target) return { found: false, hidden: false };
     if (!target.reportHashes.includes(reporterHash)) {
@@ -172,7 +166,7 @@ export class VaultStore {
     return { found: true, hidden: target.hidden };
   }
 
-  deleteOwnStar(id: string, observerHash: string): 'deleted' | 'forbidden' | 'not_found' {
+  async deleteOwnStar(id: string, observerHash: string): Promise<'deleted' | 'forbidden' | 'not_found'> {
     const idx = this.data.stars.findIndex((s) => s.id === id);
     if (idx === -1) return 'not_found';
     const target = this.data.stars[idx];

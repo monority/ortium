@@ -5,6 +5,7 @@ import type { Locale } from './types';
 export interface DocsCopy {
   shell: {
     guideTitle: string;
+    styledAfter: string;
     onThisPage: string;
     returnViewport: string;
     next: string;
@@ -42,6 +43,10 @@ export interface DocsCopy {
     photometryCodeTitle: string;
     specimensHeading: string;
     specimensBody: string;
+    colObject: string;
+    colTelemetry: string;
+    colOptics: string;
+    colAction: string;
     inspectCta: string;
     pipelineHeading: string;
   };
@@ -53,6 +58,14 @@ export interface DocsCopy {
     surfacesBody: string;
     workbenchHeading: string;
     workbenchBody: string;
+    tabPreview: string;
+    tabCode: string;
+    elevations: {
+      canvas: string;
+      sunken: string;
+      surface: string;
+      raised: string;
+    };
     spectralHeading: string;
     spectralBody: string;
     calloutTitle: string;

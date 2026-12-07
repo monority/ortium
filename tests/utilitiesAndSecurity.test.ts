@@ -56,6 +56,21 @@ describe('Moderation & Burst Rate Limiting', () => {
     const shortMsg = validateVaultSubmission('Test', 'ok', 4);
     assert.equal(shortMsg.ok, false);
     if (!shortMsg.ok) assert.equal(shortMsg.code, 'INVALID_MESSAGE_LENGTH');
+
+    const frAbuse = validateVaultSubmission('Test', 'Espèce de c0nnard va te tuer', 5);
+    assert.equal(frAbuse.ok, false);
+    if (!frAbuse.ok) assert.equal(frAbuse.code, 'MODERATION_BLOCKED');
+
+    const frAccentAbuse = validateVaultSubmission('Test', 'Quel enculé sérieux', 6);
+    assert.equal(frAccentAbuse.ok, false);
+    if (!frAccentAbuse.ok) assert.equal(frAccentAbuse.code, 'MODERATION_BLOCKED');
+
+    const discordSpam = validateVaultSubmission('Test', 'Rejoins discord.gg/abc123', 7);
+    assert.equal(discordSpam.ok, false);
+    if (!discordSpam.ok) assert.equal(discordSpam.code, 'LINKS_NOT_ALLOWED');
+
+    const safeFrench = validateVaultSubmission('Constellation', 'Une constellation tranquille au-dessus de la campagne.', 8);
+    assert.equal(safeFrench.ok, true);
   });
 
   it('enforces sliding burst limits and resets cleanly after window', () => {
@@ -87,7 +102,7 @@ describe('Pure Utilities & Bilingual Localization', () => {
     const index = buildSearchIndex(SAMPLE_VAULT_STARS, 'fr', {
       observatory: 'Observatoire',
       system: 'Système',
-      vault: 'Voûte',
+      vault: 'Sanctuaire',
     });
     const betel = filterSearchEntries(index, 'betelgeuse');
     assert.ok(betel.some((e) => e.target.kind === 'observatory-star' && e.target.id === 'betelgeuse'));

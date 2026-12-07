@@ -1,13 +1,11 @@
 import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { jsonSyntaxErrorHandler, securityHeadersMiddleware } from './server/securityHeaders.ts';
-import { createVaultRouter } from './server/vaultRoutes.ts';
-import { VaultStore } from './server/vaultStore.ts';
+import { createApiApp } from './server/createApiApp.ts';
+import { createVaultStore } from './server/createVaultStore.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const APP_VERSION = '1.3.0';
 
 function createViteClientShim(): string {
   return [
@@ -42,29 +40,10 @@ function createViteClientShim(): string {
 }
 
 async function startServer() {
-  const app = express();
-  app.disable('x-powered-by');
-  app.set('trust proxy', 1);
-  app.use(securityHeadersMiddleware);
-  app.use(express.json({ limit: '16kb' }));
-  app.use(jsonSyntaxErrorHandler);
-
-  const store = new VaultStore(path.resolve(__dirname, 'data'));
-
-  app.get('/api/health', (_req, res) => {
-    res.json({
-      status: 'ok',
-      version: APP_VERSION,
-      uptimeSec: Math.floor(process.uptime()),
-    });
-  });
-
-  app.use('/api/vault', createVaultRouter(store));
-  app.use('/api', (_req, res) => {
-    res.status(404).json({ code: 'NOT_FOUND', error: 'API endpoint not found.' });
-  });
-
   const isProd = process.env.NODE_ENV === 'production';
+  const store = createVaultStore(path.resolve(__dirname, 'data'));
+  const app = createApiApp(store, isProd);
+
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -101,7 +80,7 @@ async function startServer() {
 
   const port = Number(process.env.PORT) || 3000;
   const server = app.listen(port, '0.0.0.0', () => {
-    console.log(`ORTIUM server listening on http://0.0.0.0:${port}`);
+    console.log(`ORTIUM server listening on http://0.0.0.0:${port} (storage: ${store.backend})`);
   });
 
   let shuttingDown = false;

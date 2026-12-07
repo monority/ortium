@@ -60,7 +60,7 @@ export function SpacecraftInspector({
         </div>
         <div>
           <dt className="text-[10px] uppercase tracking-[0.12em] text-[var(--mr-text-tertiary)]">
-            {locale === 'fr' ? 'Agence' : 'Agency'}
+            {ins.agency}
           </dt>
           <dd className="mt-0.5 truncate text-[var(--mr-text-primary)]">{spacecraft.agency}</dd>
         </div>

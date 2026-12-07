@@ -26,7 +26,7 @@ export function VaultInspector({
   onDelete,
   onClose,
 }: VaultInspectorProps) {
-  const { locale, modals } = useI18n();
+  const { modals } = useI18n();
   const ins = modals.inspectors;
 
   return (
@@ -35,7 +35,7 @@ export function VaultInspector({
         <div className="min-w-0">
           <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--mr-text-tertiary)]">
             <SpectralDot spectral={star.spectralClass} />
-            <span>{locale === 'fr' ? `Classe ${star.spectralClass}` : `Class ${star.spectralClass}`}</span>
+            <span>{`${ins.classLabel} ${star.spectralClass}`}</span>
             <span className="text-[var(--mr-accent-solid)]">
               L {Math.round(star.luminosity * 100)}%
             </span>

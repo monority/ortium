@@ -19,19 +19,31 @@ export type SolSpec = typeof SOL_BODY;
 function localizeUnits(value: string, locale: Locale): string {
   if (locale === 'en') return value;
   return value
+    .replace(/(\d),(\d{3})/g, '$1\u202F$2')
+    .replace(/(\d)\.(\d)/g, '$1,$2')
+    .replace(/\bCenter\b/g, 'Centre')
+    .replace(/(\d)M km\b/g, '$1 M km')
+    .replace(/(\d)B(\+?) km\b/g, '$1 Md$2 km')
+    .replace(/\bfrom Earth\b/g, 'de la Terre')
+    .replace(/\baltitude\b/g, 'd’altitude')
+    .replace(/\bdays\b/g, 'jours')
+    .replace(/\bhours\b/g, 'heures')
+    .replace(/\byears\b/g, 'ans')
+    .replace(/\(reverse\)/g, '(sens inverse)')
     .replace(/\bly\b/g, 'al')
     .replace(/\bAU\b/g, 'UA')
     .replace(/\byr\b/g, 'ans')
     .replace(/\bd\b/g, 'j')
     .replace(/\barcmin\b/g, '′')
     .replace(/\bmicroarcsec\b/g, 'µas')
-    .replace(/\(retro\)/g, '(rétro)')
-    .replace(/\bEarth LEO\b/g, 'OBT Terre')
-    .replace(/\bLEO\b/g, 'OBT')
+    .replace(/\bEarth LEO\b/g, 'Orbite basse')
+    .replace(/\bLEO\b/g, 'Orbite basse')
     .replace(/\bDeep Space\b/g, 'Espace profond')
-    .replace(/\bHeliopause\b/g, 'Héliopause')
-    .replace(/\bL2 Halo\b/g, 'Halo L2')
-    .replace(/\bL2 halo\b/g, 'halo L2');
+    .replace(/\bHeliopause\b/g, 'Espace interstellaire')
+    .replace(/\(cabin\)/g, '(cabine)')
+    .replace(/\bMicro-g\b/g, 'Microgravité')
+    .replace(/\bL2 Halo\b/g, 'Point L2')
+    .replace(/\bL2 halo\b/g, 'Point L2');
 }
 
 export function localizeConstellationName(name: string, locale: Locale): string {
@@ -50,6 +62,7 @@ export function localizeSol(sol: SolSpec, locale: Locale): SolSpec {
     name: SOL_FR.name ?? sol.name,
     classification: SOL_FR.classification ?? sol.classification,
     distanceAu: localizeUnits(sol.distanceAu, locale),
+    surfaceTemp: localizeUnits(sol.surfaceTemp, locale),
     summary: SOL_FR.summary ?? sol.summary,
   };
 }
@@ -76,6 +89,7 @@ export function localizeMoon(moon: MoonSpec, locale: Locale): MoonSpec {
     classification: ov.classification ?? moon.classification,
     summary: ov.summary ?? moon.summary,
     orbitalPeriod: localizeUnits(moon.orbitalPeriod, locale),
+    diameterKm: localizeUnits(moon.diameterKm, locale),
   };
 }
 
@@ -153,6 +167,8 @@ export function localizeComparableBody(body: ComparableBody, locale: Locale): Co
   return {
     ...body,
     name: frName ?? body.name,
+    massEarth: localizeUnits(body.massEarth, locale),
+    tempLabel: localizeUnits(body.tempLabel, locale),
     distanceLabel: frDist,
     gravityLabel: localizeUnits(body.gravityLabel, locale),
   };

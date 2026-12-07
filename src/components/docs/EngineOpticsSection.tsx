@@ -21,7 +21,7 @@ export function computeStarOptics(magnitude: number) {
 }`;
 
 export function EngineOpticsSection({ onFocusBody }: EngineOpticsSectionProps) {
-  const { locale, modals, docsCopy, docsCatalog } = useDocsI18n();
+  const { modals, docsCopy, docsCatalog } = useDocsI18n();
   const copy = docsCopy.engine;
 
   return (
@@ -59,10 +59,10 @@ export function EngineOpticsSection({ onFocusBody }: EngineOpticsSectionProps) {
 
         <div className="mt-5 overflow-hidden rounded-[6px] border border-[var(--mr-border-subtle)] bg-[var(--mr-bg-sunken)]">
           <div className="hidden grid-cols-[1.1fr_1.1fr_1.5fr_auto] gap-4 border-b border-[var(--mr-border-subtle)] bg-[var(--mr-bg-field)] px-4 py-2.5 font-mono text-[11px] text-[var(--mr-text-tertiary)] md:grid">
-            <span>{locale === 'fr' ? 'Objet' : 'Object'}</span>
-            <span>{locale === 'fr' ? 'Télémétrie' : 'Telemetry'}</span>
-            <span>{locale === 'fr' ? 'Signature optique' : 'Optical Signature'}</span>
-            <span className="text-right">Action</span>
+            <span>{copy.colObject}</span>
+            <span>{copy.colTelemetry}</span>
+            <span>{copy.colOptics}</span>
+            <span className="text-right">{copy.colAction}</span>
           </div>
           <div className="divide-y divide-[var(--mr-border-subtle)]">
             {docsCatalog.specimens.map((item) => (

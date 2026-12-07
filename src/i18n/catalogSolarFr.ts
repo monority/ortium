@@ -3,141 +3,141 @@ import type { LocalizedTextOverlay } from './types';
 
 export const SOL_FR: LocalizedTextOverlay = {
   name: 'Soleil',
-  classification: 'Étoile naine jaune G2V',
-  summary: 'Étoile centrale de la séquence principale concentrant 99,86 % de la masse du Système Solaire et rayonnant le vent solaire à travers l’héliosphère.',
+  classification: 'Étoile jaune',
+  summary: 'Notre étoile. Elle rassemble 99,86 % de la masse du Système Solaire et apporte lumière et chaleur à toutes les planètes.',
 };
 
 export const PLANETS_FR: Record<PlanetKey, LocalizedTextOverlay> = {
   mercury: {
     name: 'Mercure',
-    classification: 'Planète tellurique',
-    summary: 'Monde le plus proche du Soleil et le plus cratérisé, dépourvu d’atmosphère significative et marqué par des écarts thermiques extrêmes.',
+    classification: 'Planète rocheuse',
+    summary: 'La plus petite planète et la plus proche du Soleil. Criblée de cratères, elle alterne journées brûlantes et nuits glaciales.',
   },
   venus: {
     name: 'Vénus',
-    classification: 'Planète tellurique',
-    summary: 'Enveloppée d’épais nuages d’acide sulfurique à rotation rétrograde et soumise à un effet de serre planétaire intense.',
+    classification: 'Planète rocheuse',
+    summary: 'La planète la plus chaude du Système Solaire. Ses nuages épais piègent la chaleur comme une serre géante, et elle tourne à l’envers.',
   },
   earth: {
     name: 'Terre',
     classification: 'Monde océanique',
-    summary: 'Planète tellurique tempérée abritant des océans liquides, une tectonique active, des aurores polaires et une biosphère riche en oxygène.',
+    summary: 'Notre planète — le seul monde connu abritant des océans liquides, un air respirable, des aurores polaires et la vie.',
   },
   mars: {
     name: 'Mars',
-    classification: 'Planète tellurique',
-    summary: 'Désert froid riche en oxyde de fer abritant Olympus Mons, le canyon Valles Marineris et d’anciennes vallées fluviales asséchées.',
+    classification: 'Planète rocheuse',
+    summary: 'La planète rouge : un désert froid couleur rouille qui abrite le plus grand volcan du Système Solaire et d’immenses canyons asséchés.',
   },
   jupiter: {
     name: 'Jupiter',
     classification: 'Géante gazeuse',
-    summary: 'Planète la plus massive du Système Solaire, rayée de bandes nuageuses d’ammoniac, couronnée d’aurores polaires et balafrée par la Grande Tache Rouge.',
+    summary: 'De loin la plus grande planète — une immense boule de gaz rayée de nuages colorés, célèbre pour sa tempête géante : la Grande Tache Rouge.',
   },
   saturn: {
     name: 'Saturne',
     classification: 'Géante gazeuse',
-    summary: 'Géante à anneaux ceinte d’un vaste système de particules de glace d’eau divisé par la division de Cassini.',
+    summary: 'Une géante dorée entourée d’anneaux spectaculaires faits de milliards de blocs de glace et de roche, escortée par plus de 140 lunes.',
   },
   uranus: {
     name: 'Uranus',
     classification: 'Géante de glaces',
-    summary: 'Monde cyan riche en méthane basculé à 98° sur son orbite, roulant littéralement autour du Soleil sur son flanc.',
+    summary: 'Une géante bleu pâle penchée presque complètement sur le côté, qui roule autour du Soleil comme une bille géante.',
   },
   neptune: {
     name: 'Neptune',
     classification: 'Géante de glaces',
-    summary: 'Planète majeure la plus lointaine, balayée par des vents supersoniques dépassant 2 100 km/h dans une atmosphère bleu cobalt.',
+    summary: 'La grande planète la plus lointaine — un monde bleu profond et glacial balayé par les vents les plus rapides du Système Solaire, à plus de 2 100 km/h.',
   },
   pluto: {
     name: 'Pluton',
-    classification: 'Planète naine · Kuiper',
-    summary: 'Monde glacé binaire aux confins de la ceinture de Kuiper, marqué par le glacier d’azote en cœur de Tombaugh Regio et son compagnon Charon.',
+    classification: 'Planète naine',
+    summary: 'Un petit monde glacé aux confins du Système Solaire, célèbre pour son grand glacier en forme de cœur et sa grosse lune Charon.',
   },
 };
 
 export const MOONS_FR: Record<MoonKey, LocalizedTextOverlay> = {
   moon: {
     name: 'Lune',
-    classification: 'Satellite tellurique',
-    summary: 'Satellite silicaté en rotation synchrone couvert de mers basaltiques ; traverse l’ombre cuivrée de la Terre lors des éclipses.',
+    classification: 'Lune rocheuse',
+    summary: 'L’unique satellite naturel de la Terre. Elle nous montre toujours la même face et prend une teinte cuivrée lors des éclipses lunaires.',
   },
   phobos: {
     name: 'Phobos',
-    classification: 'Lune astéroïdale capturée',
-    summary: 'Satellite carboné en orbite très basse marqué par l’immense cratère Stickney, se rapprochant lentement de Mars.',
+    classification: 'Lune astéroïde',
+    summary: 'Une petite lune cabossée qui frôle Mars de très près et en fait le tour trois fois par jour.',
   },
   deimos: {
     name: 'Déimos',
-    classification: 'Lune astéroïdale capturée',
-    summary: 'Petite lune martienne externe recouverte de régolithe fin aux cratères adoucis et à très faible vitesse de libération.',
+    classification: 'Lune astéroïde',
+    summary: 'La plus petite et la plus éloignée des deux lunes de Mars : un bloc poussiéreux à la gravité si faible qu’un saut suffirait pour s’en échapper.',
   },
   io: {
     name: 'Io',
-    classification: 'Lune volcanique galiléenne',
-    summary: 'Astre le plus volcanique du Système Solaire, constamment malaxé par la puissante résonance de marée de Jupiter.',
+    classification: 'Lune volcanique',
+    summary: 'Le monde le plus volcanique du Système Solaire, parsemé de centaines de volcans actifs réchauffés par l’attraction de Jupiter.',
   },
   europa: {
     name: 'Europe',
-    classification: 'Lune océanique galiléenne',
-    summary: 'Croûte de glace d’eau fracturée de stries rougeâtres dissimulant un vaste océan global d’eau salée liquide.',
+    classification: 'Lune océanique',
+    summary: 'Une coquille de glace fissurée cachant un immense océan d’eau salée : l’un des meilleurs endroits où chercher la vie ailleurs.',
   },
   ganymede: {
     name: 'Ganymède',
-    classification: 'Lune glacée galiléenne',
-    summary: 'Plus grande lune du Système Solaire — plus vaste que Mercure — et la seule dotée de sa propre magnétosphère.',
+    classification: 'Grande lune glacée',
+    summary: 'La plus grande lune du Système Solaire — plus grande que Mercure — et la seule à posséder son propre champ magnétique.',
   },
   callisto: {
     name: 'Callisto',
-    classification: 'Lune externe galiléenne',
-    summary: 'Croûte glacée ancienne et criblée de cratères préservant quatre milliards d’années d’impacts cosmiques.',
+    classification: 'Vieille lune glacée',
+    summary: 'Un monde ancien de roche et de glace couvert de cratères, presque intact depuis quatre milliards d’années.',
   },
   enceladus: {
     name: 'Encelade',
-    classification: 'Lune cryovolcanique',
-    summary: 'Monde glacé éblouissant projetant des geysers d’eau glacée depuis son pôle sud qui alimentent l’anneau E de Saturne.',
+    classification: 'Lune à geysers',
+    summary: 'Une lune d’un blanc éclatant qui projette d’immenses geysers d’eau glacée dans l’espace, alimentant l’un des anneaux de Saturne.',
   },
   titan: {
     name: 'Titan',
-    classification: 'Lune atmosphérique',
-    summary: 'Enveloppé d’une brume dorée d’azote et de méthane recouvrant des mers d’hydrocarbures liquides et des dunes glacées.',
+    classification: 'Grande lune brumeuse',
+    summary: 'Enveloppé d’une brume dorée, Titan est la seule lune dotée d’une atmosphère épaisse et de lacs liquides à sa surface.',
   },
   charon: {
     name: 'Charon',
-    classification: 'Compagnon nain binaire',
-    summary: 'Moitié du diamètre de Pluton et en rotation doublement synchrone, couronné par la calotte polaire rougeâtre Mordor Macula.',
+    classification: 'Lune partenaire',
+    summary: 'Moitié aussi large que Pluton : les deux mondes glacés dansent l’un autour de l’autre en se montrant toujours la même face.',
   },
 };
 
 export const HALLEY_FR: LocalizedTextOverlay = {
-  name: '1P/Halley',
-  designation: 'Comète périodique',
-  classification: 'Comète de type Halley',
-  summary: 'Comète périodique emblématique dont le noyau glacé dégaze une chevelure lumineuse, une queue de poussières dorée et un jet ionique anti-solaire cyan.',
+  name: 'Comète de Halley',
+  designation: 'Comète périodique (1P/Halley)',
+  classification: 'Comète célèbre',
+  summary: 'La comète la plus connue de l’histoire. Tous les 75 ans, la chaleur du Soleil réveille son noyau glacé et déploie deux queues lumineuses dans le ciel.',
 };
 
 export const SPACECRAFT_FR: Record<SpacecraftKey, LocalizedTextOverlay> = {
   iss: {
     name: 'ISS',
     designation: 'Station Spatiale Internationale',
-    classification: 'Laboratoire orbital habité',
-    orbitLabel: 'Orbite basse terrestre · 408 km',
+    classification: 'Station spatiale',
+    orbitLabel: '408 km au-dessus de la Terre',
     spanMeters: '109 m d’envergure',
-    summary: 'Station modulaire pressurisée et poutre solaire bouclant 15,5 révolutions autour de la Terre chaque jour.',
+    summary: 'Une maison et un laboratoire en orbite pour les astronautes, qui fait plus de 15 fois le tour de la Terre chaque jour.',
   },
   jwst: {
     name: 'JWST',
     designation: 'Télescope Spatial James Webb',
-    classification: 'Observatoire spatial infrarouge',
-    orbitLabel: 'Orbite de halo Soleil–Terre L2',
-    spanMeters: 'Pare-soleil de 21,2 m',
-    summary: 'Miroir segmenté en béryllium doré de 6,5 mètres protégé du Soleil par cinq membranes thermiques en Kapton au point L2.',
+    classification: 'Télescope spatial',
+    orbitLabel: '1,5 M km au-delà de la Terre',
+    spanMeters: 'Pare-soleil de 21 m',
+    summary: 'Le télescope spatial le plus puissant jamais construit. Son grand miroir doré observe les toutes premières galaxies de l’univers.',
   },
   'voyager-1': {
     name: 'Voyager 1',
-    designation: 'Sonde spatiale interstellaire',
-    classification: 'Explorateur lointain',
-    orbitLabel: 'Trajectoire interstellaire',
-    spanMeters: 'Mât magnétomètre de 13 m',
-    summary: 'Objet humain le plus éloigné de la Terre, emportant le Disque d’Or au-delà de l’héliopause.',
+    designation: 'Sonde interstellaire',
+    classification: 'Sonde spatiale',
+    orbitLabel: 'Espace interstellaire',
+    spanMeters: 'Mât de 13 m',
+    summary: 'L’objet humain le plus loin de la Terre, qui file entre les étoiles en emportant un Disque d’Or rempli de sons et de musiques terrestres.',
   },
 };

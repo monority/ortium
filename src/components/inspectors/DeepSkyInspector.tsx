@@ -42,7 +42,7 @@ export function DeepSkyInspector({ object: rawObject, onShare, onClose }: DeepSk
       <dl className="mt-3.5 grid grid-cols-2 gap-x-4 gap-y-2 border-t border-[var(--mr-border-subtle)] pt-3 font-mono text-[11px] tabular-nums">
         <div>
           <dt className="text-[10px] uppercase tracking-[0.12em] text-[var(--mr-text-tertiary)]">
-            {locale === 'fr' ? 'Classe' : 'Class'}
+            {ins.classLabel}
           </dt>
           <dd className="mt-0.5 text-[var(--mr-text-primary)]">{object.classification}</dd>
         </div>
